@@ -119,15 +119,20 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300p
 }
 
 [hidden]{display:none!important}.portfolio-link{color:inherit}.importer{width:min(720px,calc(100% - 32px));margin:clamp(20px,7vh,76px) auto;padding:clamp(20px,4vw,36px);background:#fff;border:1px solid #ced8d2;border-radius:16px;box-shadow:0 12px 32px #14322614}.importer h2{margin:.4em 0;color:#153a30}.importer p{max-width:60ch}.importer .intro-label{color:#365d51;text-transform:uppercase;letter-spacing:.1em;font-size:.8rem;font-weight:700}.importer .file-label{display:block;font-weight:650;margin-top:1.2em;margin-bottom:.3em}.importer input{max-width:100%}.importer code{overflow-wrap:anywhere}.importer .btn{margin-top:12px}.import-steps{padding-left:1.3em}.import-steps li{margin:.4em 0}
+
+#demoBadge{font-size:.84rem;line-height:1.35;color:#e3f2e8;border:1px solid #7fa69a;border-radius:6px;padding:.3rem .6rem;}
+#demoIntro{padding:.75rem 1rem;margin:0;border-bottom:1px solid #c9d8cd;background:#edf5ee;color:#203e34;font-size:.92rem;}
+#demoIntro a{color:#145640;font-weight:650;}
+details.demo-solution > summary{cursor:pointer;color:var(--ink);font-weight:650;}
 </style>
 </head>
 <body>
 <header class="top">
   <a class="portfolio-link" href="./#compositions">← Portfolio</a>
   <h1>Sources des compositions</h1>
-  <span class="sum" id="sum"></span>
+  <span class="sum" id="sum"></span><span id="demoBadge" hidden>Démo publique · 5 000 positions générées, pas des compositions historiques</span>
   <span class="save" id="tools" hidden><span id="saveState">Étiquettes gardées dans ce navigateur seulement</span>
-    <button class="btn" type="button" id="changeFolder">Changer de catalogue</button>
+    <button class="btn" type="button" id="changeFolder">Ouvrir mon catalogue</button>
     <button class="btn" id="heartsBtn" type="button">♥ Coups de cœur</button>
     <button class="btn" id="curBtn" type="button">Curiosités</button>
     <button class="btn" id="copyBtn" type="button">Copier les étiquettes</button></span>
@@ -136,13 +141,14 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300p
   <p class="intro-label">Prototype interactif · Jeu de dames international</p>
   <h2 id="titre-import">Ouvrir un catalogue de compositions</h2>
   <p>Cette interface permet de filtrer les sources, de comparer les diagrammes et leurs solutions, puis de classer les positions et de garder ses coups de cœur.</p>
-  <p>Le catalogue n’est pas hébergé ici : les fichiers sont lus dans votre navigateur, sans être envoyés sur Internet.</p>
+  <p>Votre catalogue de compositions n’est pas hébergé ici : les fichiers sont lus dans votre navigateur, sans être envoyés sur Internet. <a href="compositions.html">Revenir à la démo publique</a>.</p>
   <ol class="import-steps"><li>Décompressez l’archive du catalogue.</li><li>Sélectionnez le dossier contenant <code>index.html</code> et le sous-dossier <code>d</code>.</li></ol>
   <label class="file-label" for="catalogueFolder">Dossier du catalogue à ouvrir</label>
   <input id="catalogueFolder" type="file" webkitdirectory multiple>
   <p id="importStatus" role="status"></p>
   <noscript><p>Activez JavaScript pour ouvrir le catalogue.</p></noscript>
 </section>
+<p id="demoIntro" hidden>Comment prendre le plus de pièces ? Explorez les séries de rafles et révélez le trajet calculé sous chaque damier. <a href="https://www.fmjd.org/docs/Annex_1.pdf#page=4" target="_blank" rel="noopener noreferrer">Règle de la prise majoritaire</a>.</p>
 <main id="catalogueApp" hidden>
   <section class="left" aria-label="Liste des sources">
     <div class="filters">
@@ -314,7 +320,7 @@ function renderList() {
   }).join("") + (v.length > 400 ? '<div class="empty">Seules les 400 premières sont listées. Affinez les filtres pour voir les autres.</div>' : "")
     : '<div class="empty">Aucune source ne correspond à ces filtres.</div>';
   const done = S.filter(s => isSet(lab(s.i)));
-  $("sum").textContent = fmt(S.length) + " sources, " + fmt(S.reduce((a, s) => a + s.c, 0)) + " positions. " + fmt(done.length) + " sources étiquetées, soit " + fmt(done.reduce((a, s) => a + s.c, 0)) + " positions.";
+  $("sum").textContent = fmt(S.length) + (publicDemo ? " séries, " : " sources, ") + fmt(S.reduce((a, s) => a + s.c, 0)) + " positions. " + fmt(done.length) + (publicDemo ? " séries étiquetées, soit " : " sources étiquetées, soit ") + fmt(done.reduce((a, s) => a + s.c, 0)) + " positions.";
 }
 $("list").addEventListener("click", e => { const b = e.target.closest(".row"); if (b) { heartsMode = false; current = b.dataset.id; view = "sample"; page = 0; focus = -1; renderList(); renderDetail(); } });
 ["fQ", "fPub", "fNat", "fSt", "fMin", "fK", "fSort", "fAu", "fCe", "fCa"].forEach(id => $(id).addEventListener("input", renderList));
@@ -397,7 +403,70 @@ $("detail").addEventListener("change", e => {
 
 /* ---------- positions d'une source ---------- */
 const cur = () => item(current);
-let filesByChunk = new Map(), chunks = new Map();
+let filesByChunk = new Map(), chunks = new Map(), publicDemo = false;
+
+function makePublicExercises() {
+  const pos=[null], square=new Map(), buckets=new Map(), seen=new Set();
+  for(let n=1;n<=50;n++){
+    const [x,y]=xy(n); pos[n]=[x/10,y/10]; square.set(x/10+10*(y/10),n);
+  }
+  const jumps=pos.map(point=>{
+    if(!point) return [];
+    const [x,y]=point;
+    return [[1,1],[-1,-1],[1,-1],[-1,1]].flatMap(([a,b])=>{
+      const u=x+2*a,v=y+2*b;
+      return u>=0&&u<10&&v>=0&&v<10 ? [[square.get(x+a+10*(y+b)),square.get(u+10*v)]] : [];
+    });
+  });
+  let seed=0x44b7d27d;
+  const dice=n=>{ seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)%n; };
+  for(let attempt=0;attempt<100000 && seen.size<5000;attempt++){
+    const board=new Uint8Array(51), white=[], black=[];
+    const nw=2+dice(6), nb=4+dice(8);
+    while(white.length<nw){const q=6+dice(45);if(!board[q]){board[q]=1;white.push(q);}}
+    while(black.length<nb){const q=1+dice(45);if(!board[q]){board[q]=2;black.push(q);}}
+    let best=[], max=0, ties=0, shortest=Infinity;
+    function walk(n,path){
+      let extended=false;
+      for(const [mid,end] of jumps[n]){
+        if(board[mid]!==2 || board[end]) continue;
+        extended=true; board[mid]=3;
+        walk(end,[...path,end]);
+        board[mid]=2;
+      }
+      if(extended || path.length<2) return;
+      const length=path.length-1; shortest=Math.min(shortest,length);
+      if(length>max){best=path;max=length;ties=1;}
+      else if(length===max)ties++;
+    }
+    for(const start of white){board[start]=0;walk(start,[start]);board[start]=1;}
+    if(max<2 || ties!==1 || shortest>=max)continue;
+    white.sort((a,b)=>a-b);black.sort((a,b)=>a-b);
+    const fen='W;'+white.join(',')+';;'+black.join(',')+';';
+    if(seen.has(fen))continue;
+    seen.add(fen);
+    const density=nw+nb<=10?'10 pièces ou moins':nw+nb<=14?'11 à 14 pièces':'15 pièces ou plus';
+    const name=String(max)+' prises · '+density;
+    if(!buckets.has(name))buckets.set(name,[]);
+    buckets.get(name).push([fen,'Position générée',0,best.join(' × ')+' · '+max+' pièces prises']);
+  }
+  if(seen.size!==5000)throw new Error('Le catalogue de démonstration est incomplet.');
+  const sources=[], blocks=new Map();
+  [...buckets.entries()].sort(([a],[b])=>a.localeCompare(b,'fr',{numeric:true})).forEach(([name,entries],i)=>{
+    const id='s'+String(i).padStart(4,'0'), count=entries.length;
+    const sizes=entries.map(e=>e[0].split(';').filter(Boolean).slice(1).join(',').split(',').length).sort((a,b)=>a-b);
+    const idx=sources.length;
+    const offsets=[];
+    for(let offset=0;offset<count;offset+=CH){
+      const k=idx*10+offset/CH;
+      blocks.set(k,Promise.resolve({[id]:entries.slice(offset,offset+CH)})); offsets.push(k);
+    }
+    sources.push({i:id,n:name,f:offsets,c:count,y0:0,y1:0,na:1,ta:[['Position générée',count]],mp:sizes[Math.floor(count/2)],pk:0,ml:2,pv:0,pd:0,
+      x:Array.from({length:Math.min(count,9)},(_,i)=>entries[Math.floor(i*count/Math.min(count,9))])});
+  });
+  return {sources,blocks,count:seen.size};
+}
+
 function cleanEntry(p) {
   if (!Array.isArray(p) || typeof p[0] !== "string" ||
       !/^[WB](?:;(?:[1-9]\d?(?:,[1-9]\d?)*)?){4}$/.test(p[0])) throw new Error("Position non reconnue.");
@@ -494,10 +563,14 @@ function verdButtons(s, i, keys) {
     '<button type="button" class="vb" data-h="q"' + at + ' aria-pressed="' + !!triDoc(s, Math.floor(i / CH)).q[i] + '">Curiosité' + (keys ? "<kbd>U</kbd>" : "") + "</button>" +
     VERD.map(d => '<button type="button" class="vb' + (d[0] === "X" ? " x" : "") + '"' + at + ' data-v="' + d[0] + '" aria-pressed="' + (v === d[0]) + '">' + d[1] + (keys ? "<kbd>" + d[2] + "</kbd>" : "") + "</button>").join("") + "</div>";
 }
+function solutionMarkup(move) {
+  const block='<div class="sol">'+esc(move)+'</div>';
+  return publicDemo ? '<details class="demo-solution"><summary>Voir la prise</summary>'+block+'</details>' : block;
+}
 function card(s, p, i, tools, src) {
   return '<div class="pos">' + board(p[0]) + (src ? '<div class="who"><button type="button" class="btn" data-act="open" data-arg="' + s.i + '">' + esc(s.n) + "</button></div>" : "") + '<div class="who"><span>' + (tools ? '<span class="num">n° ' + fmt(i + 1) + " · </span>" : "") + esc(p[1] || "Auteur inconnu") + (p[2] ? ", " + p[2] : "") + "</span><span>" + (p[0][0] === "W" ? "Trait aux blancs" : "Trait aux noirs") + "</span></div>" +
     (tools ? verdButtons(s, i, false) : "") +
-    (p[3] ? '<div class="sol">' + esc(p[3]) + "</div>" : '<div class="sol none">Pas de solution dans le fichier</div>') + "</div>";
+    (p[3] ? solutionMarkup(p[3]) : '<div class="sol none">Pas de solution dans le fichier</div>') + "</div>";
 }
 async function renderPositions() {
   const s = cur(), area = $("posArea"), token = ++rtoken; if (!s || !area) return;
@@ -521,7 +594,7 @@ async function renderPositions() {
     const p = ps[0], i = focus;
     area.innerHTML = tabs + '<div class="nav">' + prog + '<button type="button" class="btn" data-act="unfocus">Revenir à la grille (Échap)</button></div>' +
       '<div class="focus"><div class="pos">' + board(p[0]) + '</div><div class="side"><div><b>n° ' + fmt(i + 1) + "</b> sur " + fmt(s.c) + " · " + esc(p[1] || "Auteur inconnu") + (p[2] ? ", " + p[2] : "") + " · " + (p[0][0] === "W" ? "trait aux blancs" : "trait aux noirs") + "</div>" +
-      verdButtons(s, i, true) + (p[3] ? '<div class="sol">' + esc(p[3]) + "</div>" : '<div class="sol none">Pas de solution dans le fichier</div>') +
+      verdButtons(s, i, true) + (p[3] ? solutionMarkup(p[3]) : '<div class="sol none">Pas de solution dans le fichier</div>') +
       '<div class="nav"><button type="button" class="btn" data-act="fprev"' + (i ? "" : " disabled") + '>← Précédente</button><button type="button" class="btn" data-act="fnext"' + (i < s.c - 1 ? "" : " disabled") + '>Suivante →</button><button type="button" class="btn" data-act="todo">Première non triée</button></div>' +
       '<div class="nav"><span>Un choix passe à la position suivante. Rappuyez sur le même choix pour l\'annuler.</span></div></div></div>';
     return;
@@ -652,6 +725,30 @@ $("catalogueFolder").addEventListener("change", async e => {
     input.disabled=false; input.value="";
   }
 });
-$("changeFolder").addEventListener("click",()=>location.reload());
+const importMode = new URLSearchParams(location.search).has("import");
+$("changeFolder").addEventListener("click",()=>{
+  location.href=importMode?"compositions.html":"compositions.html?import=1";
+});
+if(importMode) $("changeFolder").textContent="Revenir à la démo";
+else {
+  requestAnimationFrame(()=>{
+    try {
+      const fixture=makePublicExercises();
+      publicDemo=true; storagePrefix="compositions-exercices-v1-"; chunks=fixture.blocks;
+      S.push(...fixture.sources); S.forEach((s,i)=>byId.set(s.i,i));
+      current=S[0].i; bundle=false;
+      try {
+        labels=JSON.parse(localStorage.getItem(storagePrefix+"etiquettes-sources")||"{}");
+        groups=JSON.parse(localStorage.getItem(storagePrefix+"groupes-sources")||"{}");
+        bundle=localStorage.getItem(storagePrefix+"lot-petites")==="1";
+      } catch(e){}
+      $("fBundle").checked=bundle; reindex(); renderList(); renderDetail();
+      for(const id of ["catalogueApp","tools","demoBadge","demoIntro"]) $(""+id).hidden=false;
+      $("importer").hidden=true;
+    } catch (e) {
+      $("importStatus").textContent="La démo n’a pas pu démarrer. Vous pouvez ouvrir un catalogue local ci-dessous.";
+    }
+  });
+}
 </script>
 </body></html>
