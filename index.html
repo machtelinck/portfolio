@@ -13,9 +13,20 @@ main{padding:36px 0 54px}.section-title{font:500 clamp(1.9rem,4.2vw,3rem)/1.12 G
 #artefact,#compositions{margin-top:42px}#compositions svg{display:block;width:100%;height:auto;border-radius:8px}.cadran .figure{min-width:0;background:#f5f8f6;padding:8px;border:1px solid var(--filet);border-radius:13px}.cadran img{width:100%;max-height:375px;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:8px}.cadran figcaption{padding:6px 6px 0}.note{font-size:.92rem;margin:.75rem 0;color:var(--secondaire)}footer{background:var(--fonce);color:var(--surfonce);padding:26px 0}footer a{color:var(--menthe)}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 @media(max-width:700px){.featured{grid-template-columns:1fr;gap:16px}.secondary{grid-template-columns:1fr}.hero{padding:35px 0 40px}nav{align-items:flex-start}nav div{gap:4px 11px}.cadran img{max-height:330px}}@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .featured p + p{margin-top:.75rem}footer .contact-links{display:flex;flex-wrap:wrap;gap:8px 18px}
+
+#analyse{margin-top:42px}
+.correlation{min-width:0;background:#edf5f2}
+.correlation h4{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:.7rem 0 .25rem;font-size:.95rem}
+.correlation small{font-weight:400;color:var(--secondaire);white-space:nowrap}
+.corr-row{display:grid;grid-template-columns:2.45rem minmax(0,1fr) 2.45rem;gap:.45rem;align-items:center;font-size:.83rem;margin:.2rem 0}
+.corr-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.corr-track{display:block;background:#d4e4df;border-radius:4px;height:.52rem;overflow:hidden}
+.corr-fill{display:block;height:100%;width:var(--score);border-radius:4px}
+.corr-fill.bmi{background:#17645b}.corr-fill.age{background:#466b89}
+.correlation figcaption{margin-top:.7rem}
 </style></head>
 <body><a href="#contenu" class="skip">Aller au contenu</a>
-<header><div class="wrap"><nav aria-label="Menu du portfolio"><a href="#">Kevin Machtelinck</a><div><a href="#projets">Projets</a><a href="#artefact">Cadran</a><a href="#compositions">Compositions</a><a href="https://github.com/machtelinck">GitHub</a><a href="https://fr.linkedin.com/in/kevin-machtelinck-aa21a9167">LinkedIn</a><a href="mailto:kmachtelinck@gmail.com">E-mail</a></div></nav>
+<header><div class="wrap"><nav aria-label="Menu du portfolio"><a href="#">Kevin Machtelinck</a><div><a href="#projets">Projets</a><a href="#analyse">Analyse</a><a href="#artefact">Cadran</a><a href="#compositions">Compositions</a><a href="https://github.com/machtelinck">GitHub</a><a href="https://fr.linkedin.com/in/kevin-machtelinck-aa21a9167">LinkedIn</a><a href="mailto:kmachtelinck@gmail.com">E-mail</a></div></nav>
 <div class="hero"><p class="mono">Portfolio · Lille</p><h1>Kevin Machtelinck</h1><p class="role">Développeur IA · Data analyst junior</p><p class="lead">Qualité des données, rapprochement de référentiels et automatisation de tâches métier.</p></div></div></header>
 <main id="contenu" class="wrap">
 <section id="projets" aria-labelledby="titre-projets">
@@ -31,6 +42,28 @@ main{padding:36px 0 54px}.section-title{font:500 clamp(1.9rem,4.2vw,3rem)/1.12 G
 <article><p class="mono label">Machine learning</p><h3>Deux projets de formation</h3><p>Classification d’images et estimation immobilière.</p><a href="https://github.com/machtelinck/Cloud_classi">Classification de nuages</a><br><a href="https://github.com/machtelinck/E2_P3_KEVIN">Estimation de prix</a></article>
 <article id="cours-dames"><p class="mono label">Web et pédagogie</p><h3>Cours de jeu de dames</h3><p>Des cours et des analyses pour le club de Wattrelos, avec des damiers interactifs pour rejouer les positions.</p><a href="https://machtelinck.github.io/JEU-DE-DAMES/">Voir les cours et les damiers</a><br><a href="https://github.com/machtelinck/JEU-DE-DAMES">Voir le dépôt GitHub</a></article>
 </div></section>
+<section id="analyse" aria-labelledby="titre-analyse">
+<p class="mono label">Étude de cas · Analyse exploratoire</p>
+<h2 class="section-title" id="titre-analyse">Ce que la vue d’ensemble masque</h2>
+<article class="featured">
+<div><h3>Frais de santé aux États-Unis</h3>
+<p>Dans ce projet Simplon, je voulais comprendre pourquoi les frais de santé facturés variaient autant. Sur l’ensemble du jeu de données, l’IMC semblait peu lié aux frais. J’ai voulu vérifier si cette lecture tenait une fois les profils comparés séparément.</p>
+<p><strong>La conclusion change selon le groupe.</strong> L’association entre IMC et frais est forte chez les fumeurs, et faible chez les non-fumeurs. À l’inverse, chez les non-fumeurs, c’est l’âge qui est plus fortement associé aux frais.</p>
+<p class="note">Ces associations décrivent cet échantillon. Elles ne démontrent ni un effet causal ni une règle valable pour tous les assurés.</p></div>
+<figure class="pipeline correlation" aria-labelledby="titre-correlation">
+<p class="mono" id="titre-correlation">Corrélation avec les frais</p>
+<div class="corr-group"><h4>Tous <small>n = 1 338</small></h4>
+<div class="corr-row"><span>IMC</span><span class="corr-track" aria-hidden="true"><span class="corr-fill bmi" style="--score:19.83%"></span></span><strong>0,20</strong></div>
+<div class="corr-row"><span>Âge</span><span class="corr-track" aria-hidden="true"><span class="corr-fill age" style="--score:29.90%"></span></span><strong>0,30</strong></div></div>
+<div class="corr-group"><h4>Fumeurs <small>n = 274</small></h4>
+<div class="corr-row"><span>IMC</span><span class="corr-track" aria-hidden="true"><span class="corr-fill bmi" style="--score:80.65%"></span></span><strong>0,81</strong></div>
+<div class="corr-row"><span>Âge</span><span class="corr-track" aria-hidden="true"><span class="corr-fill age" style="--score:36.82%"></span></span><strong>0,37</strong></div></div>
+<div class="corr-group"><h4>Non-fumeurs <small>n = 1 064</small></h4>
+<div class="corr-row"><span>IMC</span><span class="corr-track" aria-hidden="true"><span class="corr-fill bmi" style="--score:8.40%"></span></span><strong>0,08</strong></div>
+<div class="corr-row"><span>Âge</span><span class="corr-track" aria-hidden="true"><span class="corr-fill age" style="--score:62.79%"></span></span><strong>0,63</strong></div></div>
+<figcaption>Corrélation de Pearson, même échelle de 0 à 1 pour ces valeurs positives. Calculs sur 1 338 lignes du <a href="https://www.kaggle.com/datasets/mirichoi0218/insurance">jeu d’exercice Medical Cost Personal Datasets</a>.</figcaption>
+</figure>
+</article></section>
 <section id="artefact" aria-labelledby="titre-cadran">
 <p class="mono label">02 / Démo d’un artefact Claude</p><h2 class="section-title" id="titre-cadran">Cadran</h2>
 <article class="featured cadran"><div><h3>Un agenda qui sait où je suis</h3><p>J’ai créé Cadran dans le train vers les Pays-Bas, pour un besoin personnel : entre Lille et les Pays-Bas, je voulais voir d’un coup d’œil où je serais, quand j’aurais du temps libre et quelles tâches je pourrais faire sur place.</p><p>Le cadran de 24 heures affiche les rendez-vous, les tâches planifiées en pointillés, la nuit grisée et les créneaux libres. Le calendrier indique où je suis selon mes séjours, et je peux filtrer les tâches par lieu.</p><p>Je peux partir d’un créneau libre et choisir une tâche à y placer, ou partir d’une tâche et lui réserver du temps. C’est ce lien entre l’agenda et la liste de tâches que je voulais rendre plus simple.</p><p class="note">Démo expérimentale réalisée avec Claude. Certaines fonctions peuvent être incomplètes ; n’y stockez pas de données importantes.</p><a class="cta" href="cadran.html">Ouvrir la démo Cadran</a></div>
