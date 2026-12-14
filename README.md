@@ -1,5 +1,9 @@
 # Portfolio de Kevin Machtelinck
 
-Page statique : ouvrir index.html dans un navigateur. Cadran est une démo expérimentale, sans garantie de fonctionnement. Les compositions ne font pas partie de cette version.
+[Voir le portfolio en ligne](https://machtelinck.github.io/portfolio/).
 
-Pour publier avec GitHub Pages : créer un dépôt dédié (par exemple portfolio), déposer ces fichiers à sa racine, puis ouvrir **Settings → Pages → Deploy from a branch**, choisir **main / (root)** et enregistrer. L'adresse apparaît dans **Settings → Pages**.
+- **Projet BAN** : rapprochement et correction d’adresses à partir de la Base Adresse Nationale.
+- **Cadran** : prototype expérimental d’agenda qui relie les tâches, les lieux et le temps disponible.
+- **Sources des compositions** : catalogue de jeu de dames. La démo publique s’ouvre sans import et contient 5 000 positions d’entraînement générées. Le catalogue historique n’est pas publié ; l’interface permet de l’ouvrir localement.
+
+Le site statique est publié par GitHub Pages depuis la racine de la branche `main`. Pour le consulter localement, ouvrir `index.html` dans un navigateur.
