@@ -12,16 +12,17 @@ main{padding:36px 0 54px}.section-title{font:500 clamp(1.9rem,4.2vw,3rem)/1.12 G
 .secondary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.secondary article{padding:16px 18px}.secondary h3{font-size:1.06rem;margin:.28rem 0}.secondary a{font-size:.93rem}
 #artefact,#compositions{margin-top:42px}#compositions svg{display:block;width:100%;height:auto;border-radius:8px}.cadran .figure{min-width:0;background:#f5f8f6;padding:8px;border:1px solid var(--filet);border-radius:13px}.cadran img{width:100%;max-height:375px;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:8px}.cadran figcaption{padding:6px 6px 0}.note{font-size:.92rem;margin:.75rem 0;color:var(--secondaire)}footer{background:var(--fonce);color:var(--surfonce);padding:26px 0}footer a{color:var(--menthe)}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 @media(max-width:700px){.featured{grid-template-columns:1fr;gap:16px}.secondary{grid-template-columns:1fr}.hero{padding:35px 0 40px}nav{align-items:flex-start}nav div{gap:4px 11px}.cadran img{max-height:330px}}@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.featured p + p{margin-top:.75rem}footer .contact-links{display:flex;flex-wrap:wrap;gap:8px 18px}
 </style></head>
 <body><a href="#contenu" class="skip">Aller au contenu</a>
-<header><div class="wrap"><nav aria-label="Menu du portfolio"><a href="#">Kevin Machtelinck</a><div><a href="#projets">Projets</a><a href="#artefact">Cadran</a><a href="#compositions">Compositions</a><a href="https://github.com/machtelinck">GitHub</a></div></nav>
+<header><div class="wrap"><nav aria-label="Menu du portfolio"><a href="#">Kevin Machtelinck</a><div><a href="#projets">Projets</a><a href="#artefact">Cadran</a><a href="#compositions">Compositions</a><a href="https://github.com/machtelinck">GitHub</a><a href="https://fr.linkedin.com/in/kevin-machtelinck-aa21a9167">LinkedIn</a></div></nav>
 <div class="hero"><p class="mono">Portfolio · Lille</p><h1>Kevin Machtelinck</h1><p class="role">Développeur IA · Data analyst junior</p><p class="lead">Qualité des données, rapprochement de référentiels et automatisation de tâches métier.</p></div></div></header>
 <main id="contenu" class="wrap">
 <section id="projets" aria-labelledby="titre-projets">
 <p class="mono label">01 / Projets GitHub</p><h2 class="section-title" id="titre-projets">De la donnée brute à l’outil métier</h2>
 <article class="featured">
 <div><p class="mono label">Projet final · Caisse d’Épargne</p><h3>Redresser des adresses avec la BAN</h3><p>Rapprocher des adresses internes de la Base Adresse Nationale pour fiabiliser leur saisie et faciliter le croisement avec l’open data, dont les DPE. Le projet associe règles de correction, mesures de similarité et prototype de vérification.</p>
-<ul class="tags"><li>Python</li><li>XGBoost</li><li>FastAPI</li><li>Django</li></ul>
+<ul class="tags"><li>Python</li><li>XGBoost</li><li>FastAPI</li><li>Django</li><li>PostgreSQL</li><li>SQL</li><li>SQLAlchemy</li></ul>
 <a class="cta" href="https://github.com/machtelinck/PROJET_FINAL_DEV_IA">Voir le projet final sur GitHub</a></div>
 <figure class="pipeline"><p class="mono">Le chemin d’une adresse</p><ol><li><span>01</span>Adresse à vérifier</li><li><span>02</span>Rapprochement avec la BAN</li><li><span>03</span>Suggestion à vérifier</li></ol><figcaption>Schéma du prototype, sans données internes.</figcaption></figure>
 </article>
@@ -48,5 +49,5 @@ main{padding:36px 0 54px}.section-title{font:500 clamp(1.9rem,4.2vw,3rem)/1.12 G
 <rect x="26" y="196" width="218" height="37" rx="6" fill="#31564b"/><text x="40" y="219" fill="#fff" font-family="system-ui,sans-serif" font-size="13">♥ Coups de cœur</text>
 <g transform="translate(280 53)"><rect width="180" height="180" fill="url(#cases-dames)"/><g fill="#f4efce" stroke="#1b362e" stroke-width="1.5"><circle cx="63" cy="117" r="7"/><circle cx="99" cy="117" r="7"/><circle cx="117" cy="135" r="7"/></g><g fill="#17342b" stroke="#b3d3c4" stroke-width="1.5"><circle cx="117" cy="63" r="7"/><circle cx="81" cy="63" r="7"/><circle cx="99" cy="81" r="7"/></g></g></svg><figcaption class="cap">Illustration des fonctions de l’outil, sans données du catalogue.</figcaption></figure>
 </article></section>
-</main><footer><div class="wrap"><span>Kevin Machtelinck · Lille</span><a href="https://github.com/machtelinck">Profil GitHub</a></div></footer>
+</main><footer><div class="wrap"><span>Kevin Machtelinck · Lille</span><div class="contact-links"><a href="https://github.com/machtelinck">Profil GitHub</a><a href="https://fr.linkedin.com/in/kevin-machtelinck-aa21a9167">Me contacter sur LinkedIn</a></div></div></footer>
 </body></html>
