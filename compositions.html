@@ -120,9 +120,37 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300p
 
 [hidden]{display:none!important}.portfolio-link{color:inherit}.importer{width:min(720px,calc(100% - 32px));margin:clamp(20px,7vh,76px) auto;padding:clamp(20px,4vw,36px);background:#fff;border:1px solid #ced8d2;border-radius:16px;box-shadow:0 12px 32px #14322614}.importer h2{margin:.4em 0;color:#153a30}.importer p{max-width:60ch}.importer .intro-label{color:#365d51;text-transform:uppercase;letter-spacing:.1em;font-size:.8rem;font-weight:700}.importer .file-label{display:block;font-weight:650;margin-top:1.2em;margin-bottom:.3em}.importer input{max-width:100%}.importer code{overflow-wrap:anywhere}.importer .btn{margin-top:12px}.import-steps{padding-left:1.3em}.import-steps li{margin:.4em 0}
 
-#demoBadge{font-size:.84rem;line-height:1.35;color:#e3f2e8;border:1px solid #7fa69a;border-radius:6px;padding:.3rem .6rem;}
-#demoIntro{padding:.75rem 1rem;margin:0;border-bottom:1px solid #c9d8cd;background:#edf5ee;color:#203e34;font-size:.92rem;}
-#demoIntro a{color:#145640;font-weight:650;}
+body.play-mode { height:auto; min-height:100%; }
+.play-mode .top { align-items:center; justify-content:space-between; }
+.play-mode .top h1, .play-mode #sum, .play-mode #tools { display:none; }
+.player { width:min(100%, 530px); align-self:center; padding:16px; }
+.player h1 { margin:0; font:700 clamp(1.35rem,5vw,1.8rem)/1.15 var(--display); }
+.player-caption { margin:4px 0 12px; color:var(--muted); font-size:.9rem; }
+.player-status { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin:0 0 6px; font-variant-numeric:tabular-nums; }
+.player-board { width:min(100%, 56svh); aspect-ratio:1; margin:0 auto; }
+.player-board svg { display:block; width:100%; height:100%; border:1px solid var(--pc-edge); border-radius:4px; }
+.player-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; }
+.player-controls .btn, #toPlayer { min-height:44px; }
+#playerNext { background:var(--accent); color:var(--panel); font-weight:700; border-color:var(--accent); }
+#playerAnswer { margin:10px 0 0; overflow-wrap:anywhere; }
+.player-options { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; align-items:center; }
+.player-options .btn { min-height:44px; display:inline-flex; align-items:center; }
+.player-options select { min-height:44px; max-width:100%; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:4px; }
+header.top .save { flex-wrap:wrap; min-width:0; }
+@media (max-width:800px) {
+  body:not(.play-mode) { height:auto; min-height:100%; }
+  main { display:flex; flex-direction:column; }
+  .left { min-width:0; }
+  .right { overflow:visible; min-width:0; }
+  .filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .list { max-height:220px; }
+  .boards { grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr)); }
+  header.top .save { margin-left:0; }
+  .player { padding:12px; }
+}
+@media (orientation:landscape) and (max-height:550px) {
+  .player-board { width:min(100%, 300px); }
+}
 details.demo-solution > summary{cursor:pointer;color:var(--ink);font-weight:650;}
 </style>
 </head>
@@ -130,7 +158,7 @@ details.demo-solution > summary{cursor:pointer;color:var(--ink);font-weight:650;
 <header class="top">
   <a class="portfolio-link" href="./#compositions">← Portfolio</a>
   <h1>Sources des compositions</h1>
-  <span class="sum" id="sum"></span><span id="demoBadge" hidden>Démo publique · 5 000 positions générées, pas des compositions historiques</span>
+  <span class="sum" id="sum" hidden></span>
   <span class="save" id="tools" hidden><span id="saveState">Étiquettes gardées dans ce navigateur seulement</span>
     <button class="btn" type="button" id="changeFolder">Ouvrir mon catalogue</button>
     <button class="btn" id="heartsBtn" type="button">♥ Coups de cœur</button>
@@ -148,7 +176,25 @@ details.demo-solution > summary{cursor:pointer;color:var(--ink);font-weight:650;
   <p id="importStatus" role="status"></p>
   <noscript><p>Activez JavaScript pour ouvrir le catalogue.</p></noscript>
 </section>
-<p id="demoIntro" hidden>Comment prendre le plus de pièces ? Explorez les séries de rafles et révélez le trajet calculé sous chaque damier. <a href="https://www.fmjd.org/docs/Annex_1.pdf#page=4" target="_blank" rel="noopener noreferrer">Règle de la prise majoritaire</a>.</p>
+<section class="player" id="publicPlayer" aria-labelledby="playerTitle" hidden>
+  <h1 id="playerTitle">Exercices de dames</h1>
+  <p class="player-caption" id="playerCaption"></p>
+  <div class="player-status" aria-live="polite"><strong id="playerNumber"></strong><span>Aux blancs de jouer</span></div>
+  <div class="player-board" id="playerBoard"></div>
+  <div class="player-controls">
+    <button class="btn" type="button" id="playerPrev">← Précédente</button>
+    <button class="btn" type="button" id="playerNext">Suivante →</button>
+    <button class="btn" type="button" id="playerReveal" aria-expanded="false" aria-controls="playerAnswer">Solution</button>
+    <button class="btn" type="button" id="playerRandom">Au hasard</button>
+  </div>
+  <p id="playerAnswer" hidden></p>
+  <div class="player-options">
+    <select id="playerSeries" aria-label="Choisir une série"></select>
+    <button class="btn" type="button" id="toCatalogue">Catalogue et filtres</button>
+    <a class="btn" href="?import=1">Importer un catalogue</a>
+  </div>
+</section>
+<button class="btn" type="button" id="toPlayer" hidden>← Revenir aux exercices</button>
 <main id="catalogueApp" hidden>
   <section class="left" aria-label="Liste des sources">
     <div class="filters">
@@ -718,13 +764,49 @@ $("catalogueFolder").addEventListener("change", async e => {
     } catch (e) {}
     $("fBundle").checked=bundle;
     reindex(); renderList(); renderDetail();
-    $("importer").hidden=true; $("catalogueApp").hidden=false; $("tools").hidden=false;
+    $("importer").hidden=true; $("catalogueApp").hidden=false; $("tools").hidden=false; $("sum").hidden=false;
     $("fQ").focus();
   } catch (err) {
     status.textContent=err.message || "Impossible d’ouvrir ce catalogue.";
     input.disabled=false; input.value="";
   }
 });
+let playerIndex=0, playerRender=0, playerTotal=0, playerOffsets=[];
+const playerSelect=$("playerSeries");
+async function showExercise(index) {
+  index=Math.max(0,Math.min(playerTotal-1,index));
+  const serial=++playerRender;
+  playerIndex=index;
+  const slot=playerOffsets.findLastIndex(offset=>offset<=index);
+  const local=index-playerOffsets[slot], source=S[slot];
+  const p=await getPos(source,local);
+  if(serial!==playerRender)return;
+  $("playerBoard").innerHTML=board(p[0]);
+  $("playerNumber").textContent=fmt(index+1)+" / "+fmt(playerTotal);
+  playerSelect.value=String(slot);
+  $("playerPrev").disabled=index===0;
+  $("playerNext").disabled=index===playerTotal-1;
+  $("playerReveal").setAttribute("aria-expanded","false");
+  $("playerAnswer").hidden=true;
+  $("playerAnswer").textContent=p[3];
+}
+$("playerPrev").onclick=()=>showExercise(playerIndex-1);
+$("playerNext").onclick=()=>showExercise(playerIndex+1);
+$("playerRandom").onclick=()=>showExercise((playerIndex+1+Math.floor(Math.random()*(playerTotal-1)))%playerTotal);
+playerSelect.onchange=()=>showExercise(playerOffsets[+playerSelect.value]);
+$("playerReveal").onclick=()=>{
+  const visible=$("playerAnswer").hidden;
+  $("playerAnswer").hidden=!visible;
+  $("playerReveal").setAttribute("aria-expanded",String(visible));
+};
+function switchPlayer(show) {
+  document.body.classList.toggle("play-mode",show);
+  $("publicPlayer").hidden=!show;
+  for(const id of ["catalogueApp","tools","sum","toPlayer"]) $(id).hidden=show;
+  window.scrollTo(0,0);
+}
+$("toCatalogue").onclick=()=>{switchPlayer(false);$("toPlayer").focus();};
+$("toPlayer").onclick=()=>{switchPlayer(true);$("playerNext").focus({preventScroll:true});};
 const importMode = new URLSearchParams(location.search).has("import");
 $("changeFolder").addEventListener("click",()=>{
   location.href=importMode?"compositions.html":"compositions.html?import=1";
@@ -743,8 +825,12 @@ else {
         bundle=localStorage.getItem(storagePrefix+"lot-petites")==="1";
       } catch(e){}
       $("fBundle").checked=bundle; reindex(); renderList(); renderDetail();
-      for(const id of ["catalogueApp","tools","demoBadge","demoIntro"]) $(""+id).hidden=false;
+      playerTotal=0;
+      playerOffsets=S.map(s=>{const start=playerTotal; playerTotal+=s.c; return start;});
+      playerSelect.innerHTML=S.map((s,i)=>'<option value="'+i+'">'+esc(s.n)+'</option>').join("");
+      $("playerCaption").textContent="Démo · "+fmt(playerTotal)+" positions générées";
       $("importer").hidden=true;
+      switchPlayer(true); showExercise(0);
     } catch (e) {
       $("importStatus").textContent="La démo n’a pas pu démarrer. Vous pouvez ouvrir un catalogue local ci-dessous.";
     }
