@@ -1,7 +1,7 @@
 import {examples as bases} from "../data.mjs?v=10";
 import {xy} from "../classifieur.mjs?v=10";
 import {NOMS} from "./noms.mjs";
-import {evaluer,comparer} from "./evaluer.mjs";
+import {evaluer,comparer} from "./evaluer.mjs?v=3";
 
 const $=id=>document.getElementById(id);
 const mk=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
@@ -97,7 +97,7 @@ function show(i){
   $("no-board").textContent=current?(indisponibles.has(current.id)?"Damier indisponible. Le lien vers le diagramme original reste accessible.":"Chargement du damier…"):"Aucun exemple pour ces filtres.";
   if(!current){paint(0);return;}
   $("case").value=current.id;
-  const r=exemple?.moves?.length?evaluer(exemple.moves):null;
+  const r=exemple?.moves?.length?evaluer(exemple.moves,{complete:!exemple.note}):null;
   const motifs=exemple?(r?.motifs??[]):current.motifs.map(numero=>({numero,theme:NOMS[numero]}));
   if(!motifs.length)$("results").append(mk("p","Aucun motif estampillé par le code naïf."));
   for(const m of motifs){
@@ -144,7 +144,7 @@ $("play").onclick=()=>{
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
 try{
-  const http=await fetch("./index-corpus.json?v=1");
+  const http=await fetch("./index-corpus.json?v=3");
   if(!http.ok)throw Error("Répertoire indisponible.");
   const d=await http.json();index=d.index;
   $("theme").append(new Option("Tous les thèmes",""));
@@ -158,7 +158,7 @@ $("own-file").onchange=async()=>{
     if(file.size>2*1024*1024)throw Error("Fichier trop volumineux.");
     const d=JSON.parse(await file.text());
     if(!valide(d)||!d.moves.length)throw Error("Il faut une position et une trace issue de prepare.py.");
-    const r=evaluer(d.moves);
+    const r=evaluer(d.moves,{complete:d.complete!==false});
     output.textContent=r.motifs.length?r.motifs.map(m=>"Nº "+m.numero+" · "+m.theme).join(" ; "):"Aucun motif estampillé par le code naïf.";
   }catch(e){output.textContent="Trace non classée : "+e.message;}
 };

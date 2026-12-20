@@ -9,7 +9,7 @@ const compte={};
 const index=local.examples.map(x=>{
   const base=cles.get(x.page+":"+canon(x.fen));
   if(base) { x.fen=base.fen; x.moves=base.moves; x.note=null; delete x.partial; }
-  const r=x.moves?.length?evaluer(x.moves):null;
+  const r=x.moves?.length?evaluer(x.moves,{complete:!x.note}):null;
   const statut=comparer(r,x.theme,x.note);
   compte[statut]=(compte[statut]??0)+1;
   return {id:x.id,theme:x.theme,ordinal:x.ordinal,roman:x.roman,page:x.page,

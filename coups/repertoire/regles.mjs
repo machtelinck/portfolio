@@ -1,6 +1,6 @@
 // Une expression par numéro du livret Doubovy (2019).
 export const REGLES = Object.freeze({
-  1: "chaine_placee=1 & reprise_immediate",
+  1: "coup_direct_entier",
   2: "ordre_placement=2_1 & reprise_immediate & angle_debut_rafle",
   3: "ordre_placement=2_1 & offres_successives=2 & taille_offre_1=2 & taille_offre_2=2 & reprise_immediate",
   4: "chaine_placee=1 & concurrence_majoritaire_mutuelle & declencheur=colle_2 & arrivee_rafleur=axe",
@@ -147,7 +147,7 @@ export const REGLES = Object.freeze({
   145: "@143 & forme_trajectoire=boucle",
   146: "@143 & forme_trajectoire=croix",
   147: "@143 & forme_trajectoire=fourche",
-  148: "@143 & @1 & coup_direct_retarde_par_ricochet",
+  148: "@143 & chaine_placee=1 & reprise_immediate & coup_direct_retarde_par_ricochet",
   149: "@143 & rafle_1_retire_palier_1_de_2 & piece_alliee_sur_case_chaine_1_de_2",
   150: "nb_preneurs_meme_victime=2 & reprises_paralleles & meme_issue",
   151: "nb_preneurs_meme_victime=2 & reprises_en_miroir & repreneurs_distincts & meme_issue",

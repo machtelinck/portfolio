@@ -1,5 +1,6 @@
+import {estCoupDirect} from "./coup-direct.mjs?v=3";
 /** Dix premiers motifs selon Doubovy. Aucun nom de position ni étiquette attendue dans les règles. */
-import {themes} from "./themes.mjs?v=10";
+import {themes} from "./themes.mjs?v=11";
 export {themes};
 const end = move => move.route.at(-1);
 export const xy = n => {
@@ -53,6 +54,8 @@ export function majoritaire(setup,reply,payoff){
 
 export function classify(frames){
   const results=[];
+  if(estCoupDirect(frames))results.push({id:"direct",...themes.direct,start:0,end:2,
+    reason:"Le don, la prise adverse et la reprise terminent la solution.",payoff:frames[2].notation});
   for(let i=2;i<frames.length;i+=2){
     const payoff=frames[i], reply=frames[i-1], trigger=frames[i-2];
     const [first,second]=payoff.captured;
@@ -75,9 +78,6 @@ export function classify(frames){
     }else if(reversed&&early.captured.length===1&&reply.captured.length===1&&!straight){
       id="napoleon"; start=i-4;
       reason=`Le 2e chaînon (${second}) est placé avant le 1er (${first}) ; les deux premiers sauts changent de direction.`;
-    }else if(straight&&!reversed){
-      id="direct"; start=i-2;
-      reason=`L’offre place le premier chaînon en ${first} ; la reprise se fait aussitôt et commence en ligne droite.`;
     }else continue;
     results.push({id,...themes[id],start,end:i,reason,payoff:payoff.notation});
   }

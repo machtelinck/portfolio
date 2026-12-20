@@ -1,4 +1,4 @@
-import {REGLES} from "./regles.mjs";
+import {REGLES} from "./regles.mjs?v=3";
 import {NOMS} from "./noms.mjs";
 
 const ATOME=/^(?<nom>[a-z][a-z0-9_]*)(?:(?<op>>=|<=|!=|=|>|<)(?<val>[-a-zA-Z0-9_]+))?$/;
