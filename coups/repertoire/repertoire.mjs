@@ -3,7 +3,7 @@ import {lancerPassage,montrerDamier} from "../passage.mjs?v=5";
 import {examples as bases} from "../data.mjs?v=10";
 import {xy} from "../classifieur.mjs?v=10";
 import {NOMS} from "./noms.mjs";
-import {evaluer,comparer} from "./evaluer.mjs?v=9";
+import {evaluer,comparer} from "./evaluer.mjs?v=10";
 
 const $=id=>document.getElementById(id);
 const mk=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
@@ -16,7 +16,7 @@ function charger(theme){
   const n=String(Math.ceil(theme/10)).padStart(2,"0");
   if(!groupes.has(n))groupes.set(n,(async()=>{
     try {
-      const http=await fetch("./positions/"+n+".json?v=6");
+      const http=await fetch("./positions/"+n+".json?v=10");
       if(!http.ok)throw Error("Diagrammes indisponibles.");
       const groupe=await http.json();
       for(const [id,[fen,credit,note,plans]] of Object.entries(groupe)){
@@ -215,7 +215,7 @@ $("play").onclick=()=>{
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
 try{
-  const http=await fetch("./index-corpus.json?v=9");
+  const http=await fetch("./index-corpus.json?v=10");
   if(!http.ok)throw Error("Répertoire indisponible.");
   const d=await http.json();index=d.index;
   $("theme").append(new Option("Tous les thèmes",""));

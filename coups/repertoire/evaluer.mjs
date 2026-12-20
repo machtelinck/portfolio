@@ -1,5 +1,6 @@
+import {episodesCombinaisons} from "./combinaisons.mjs?v=1";
 import {episodesPaliers} from "./paliers.mjs?v=1";
-import {classer} from "./classer.mjs?v=5";
+import {classer} from "./classer.mjs?v=6";
 import {estCoupDirect} from "../coup-direct.mjs?v=6";
 import {observationsLocales, jarnacInverseDiffere} from "./lire-trace.mjs?v=9";
 export function evaluer(moves,{complete=true}={}) {
@@ -7,7 +8,7 @@ export function evaluer(moves,{complete=true}={}) {
   const episodes = observationsLocales(moves);
   const paliers = episodesPaliers(moves);
   const direct = estCoupDirect(moves,{complete});
-  for (const [j,{debut,fin,faits,debutPlacement,geometrie,preuves}] of [...episodes,...paliers].entries()) {
+  for (const [j,{debut,fin,faits,debutPlacement,geometrie,preuves}] of [...episodes,...paliers,...episodesCombinaisons(moves)].entries()) {
     const {motifs: oui, ecartes} = classer({...faits, coup_direct_entier: j<episodes.length && debut===1 && fin===3 ? direct : false});
     for(const m of oui) if(!motifs.has(m.numero)){
       // Napoléon et double-bis reposent aussi sur la première offre et sa réponse.

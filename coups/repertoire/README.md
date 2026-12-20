@@ -42,3 +42,14 @@ Ces tests vérifient des mécanismes sur les lignes disponibles : plusieurs moti
 - **50** : trois rafles liées par deux ouvertures de cases et le placement de la première victime de la troisième.
 
 Le passage affiché commence à l’action préparatoire observée et marque les cases de palier quand elles se libèrent. Le Bonnard VI est une variante alignée donnée à titre de contraste, pas un positif attendu d’après Doubovy. Lancer `node --test test-cinquante.mjs` pour retrouver les cas et les écarts.
+
+## Thèmes 51 à 100
+
+`combinaisons.mjs` applique des règles de travail par famille, sans information sur le numéro, la solution imprimée ou l’auteur. La comparaison avec le livret intervient après le calcul. Les résultats d’un thème peuvent se superposer, et une définition partiellement couverte n’est pas assimilée à une validation sur des positions nouvelles.
+
+- **51 à 65 : collages et offres.** Suivre le même pion entre sa pose, sa prise et sa reprise. Comparer les victimes réellement communes entre les prises et vérifier l’appui de la dame en retirant virtuellement sa présence dans la prise concurrente.
+- **66 à 86 : trappes.** Identifier la case vraiment libérée dans le trajet de prise et l’événement qui la libère : déplacement, prise alliée, déplacement forcé d’une pièce adverse ou capture adverse. Les variantes décrivent le soutien du premier rafleur, la fermeture d’un bras ou la relation entre les placements successifs.
+- **87 à 92 : bombes.** Lier des rafles par l’identité du rafleur ou du pion-palier, pas seulement la réutilisation d’une case.
+- **93 à 100 : temps de repos.** Reconstituer les prises candidates, y compris les minoritaires, avant de comparer leurs longueurs et leurs diagonales. Une égalité, une priorité ou un croisement ne s’infère pas à partir du seul trajet effectivement joué.
+
+Pour reconstruire des préfixes à partir du corpus de travail : `python relire-prefixes.py corpus-local.json ID...`. En cas de notation ambiguë, le script ne publie que le début partagé par toutes les suites légales complètes ; faute de préfixe utilisable, il ne change rien. Le statut signale explicitement un rejeu partiel. Les tests de la série se lancent avec `node --test test-cent.mjs`.
