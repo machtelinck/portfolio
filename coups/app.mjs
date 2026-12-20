@@ -75,6 +75,7 @@ function showCase(n){
     btn.onclick=()=>{stop();paint(m.end+1,true);};
     card.append(mk("strong",`Nº ${m.number} · ${m.name}`),mk("p",m.reason),
                 mk("small",`Demi-coups ${m.start+1} à ${m.end+1} · ${m.payoff.replaceAll("x","×")}`),document.createElement("br"),btn);
+    if(m.id!==ex.expected) {const note=mk("p","Motif supplémentaire à confirmer sur ce diagramme.");note.className="case-result-note";card.append(note);}
     $("results").append(card);
   }
   $("expected").textContent=`Dans le livret : ${themes[ex.expected].name}.`;
@@ -82,7 +83,7 @@ function showCase(n){
   $("match").textContent=equal?"La règle retrouve le thème du livret.":"À vérifier : la règle et le livret ne concordent pas.";
   $("match").className=equal?"verdict ok":"verdict";
   paint(0);
-  history.replaceState(null,"","#"+ex.id);
+  if(location.hash!=="#fiches")history.replaceState(null,"","#"+ex.id);
 }
 examples.forEach((ex,i)=>{
   const o=mk("option",`${i+1} / ${examples.length} · ${ex.title}`);
@@ -96,4 +97,18 @@ $("prev").onclick=()=>{stop();paint(step-1);};
 $("next").onclick=()=>{stop();paint(step+1,true);};
 $("play").onclick=toggle;
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
+for(const [id,t] of Object.entries(themes)){
+  const d=mk("details",""); d.className="fiche";
+  d.append(mk("summary",`Nº ${t.number} · ${t.name}`));
+  for(const [label,value] of [["Définition",t.definition],["Règle testée",t.rule],["Limite",t.limit]]){
+    const row=mk("p","");row.append(mk("strong",label+" : "),document.createTextNode(value));d.append(row);
+  }
+  const i=examples.findIndex(e=>e.expected===id);
+  const a=mk("a","Voir les exemples sur le damier");
+  a.href="#"+examples[i].id;
+  a.onclick=e=>{e.preventDefault();history.replaceState(null,"",a.href);showCase(i);window.scrollTo(0,0);};
+  const source=mk("a",`Doubovy, p. ${t.page}`);source.href=SOURCE+"#page="+t.page;
+  const links=mk("p","");links.append(a,document.createTextNode(" · "),source);
+  d.append(links);$("fiches-list").append(d);
+}
 showCase(examples.findIndex(ex=>"#"+ex.id===location.hash));

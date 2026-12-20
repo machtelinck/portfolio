@@ -1,11 +1,13 @@
-# Atelier des coups — trois premiers motifs de Doubovy
+# Atelier des coups — répertoire Doubovy nº 1 à 10
 
-Les diagrammes sont des transcriptions de huit positions du [livret de Nicolas Doubovy, *Coups basiques*, 2019, p. 10–12](http://damier31.free.fr/Doubovy/Coups-basiques-Livret-2019-05-01.pdf#page=10). Les scans et le texte du livret ne sont pas inclus. Ordre des trois thèmes confirmé par le [répertoire FFJD de 2018](https://www.ffjd.fr/forum/sujet.php?id_sujet=64297). À partir des thèmes suivants, les références devront indiquer l'édition : le livret de 2019 a 186 entrées et certains numéros changent.
+Sources : [Nicolas Doubovy, *Coups basiques*, 2019, p. 10–19](http://damier31.free.fr/Doubovy/Coups-basiques-Livret-2019-05-01.pdf#page=10) et [répertoire FFJD, 2018](https://www.ffjd.fr/forum/sujet.php?id_sujet=64297). Les numéros 1–10 concordent. Les définitions ont été reformulées ; ni les illustrations ni le texte du livret ne sont inclus.
 
-- `examples.json` : FEN, solution reconstruite, source et thème de référence.
-- `prepare.py` : reconstruit les trajets de rafle avec pydraughts et exporte les pièces prises et les positions avant/après, sous forme de `data.mjs`.
-- `classifieur.mjs` : n'utilise que les traces de coups. Le nom et le numéro sont renvoyés après reconnaissance du mécanisme, sans table position → thème. La page affiche indépendamment le résultat calculé et l'étiquette du livret.
-- `test.mjs` : les huit cas de référence et quatre contrôles (absence de reprise, indépendance de l'étiquette, sensibilité à une offre de deux pièces, rotation avec échange de couleurs).
+## Lire les définitions et le code
+
+- `themes.mjs` : pour chaque thème, définition fonctionnelle en français, critère vérifiable, limite et page de la source. Les fiches sont également visibles dans l’atelier.
+- `classifieur.mjs` : trois règles de reprise directe et un moteur commun pour les familles majoritaires, avec comparaison des alternatives, ordre des chaînons et géométrie.
+- `test.mjs` : 43 tests, dont 21 diagrammes du livret, variantes de contrôle et tests d'abstention. L'étiquette attendue n'entre jamais dans le moteur.
+- `examples.json` : FEN, ligne reconstituée et contrôlée, référence et étiquette attendue. `prepare.py` exporte la trace validée dans `data.mjs` avec pydraughts : prises, trajets, cases et options écartées par la prise majoritaire.
 
 ```sh
 python -m pip install pydraughts==0.6.7
@@ -21,6 +23,4 @@ python prepare.py --fen "W:W34,35,40,45:B3,13,23,25" --pdn "34-30 25x34 40x9 3x1
 node --input-type=module -e 'import {readFileSync} from "node:fs"; import {classify} from "./classifieur.mjs"; console.log(classify(JSON.parse(readFileSync("/tmp/trace.json")).moves));'
 ```
 
-## Périmètre
-
-Le coup direct est reconnu dans sa forme alignée : l'offre finale place le premier chaînon et la reprise démarre en ligne droite. Pour le Napoléon, la règle cherche l'ordre inverse de placement des chaînons, avec une cassure dans le trajet. Pour le double-bis, elle cherche cet ordre de placement après deux offres successives de deux pions. Ce sont des règles étroites : l'origine ancienne du deuxième chaînon, les offres différées et les formes « coup du souffle » de la planche 2 ne sont pas couvertes. Le moteur ne prouve pas le gain et classe la ligne fournie, pas l'intégralité des défenses. Les exemples livrés ont contribué à la mise au point des règles : les tests ne donnent pas une mesure de précision hors échantillon.
+Pour isoler les prises moins longues, `prepare.py` utilise une méthode interne de pydraughts, d'où la version fixée. Le moteur ne cherche pas la solution, ne démontre pas le gain et classe uniquement la ligne fournie. Les 21 diagrammes ont servi à mettre au point les règles et ne mesurent pas la précision hors échantillon. La planche Ariane I reçoit aussi une proposition « coup direct » en amont : l'atelier le signale comme candidat à vérifier, pas comme annotation de Doubovy.

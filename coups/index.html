@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier des coups · Drush Tactics</title>
-<meta name="description" content="Trois premiers thèmes du répertoire de Nicolas Doubovy sur un damier interactif. Comparez les motifs détectés avec les diagrammes de référence.">
+<meta name="description" content="Dix premiers thèmes du répertoire de Nicolas Doubovy sur un damier interactif. Comparez les motifs détectés avec les diagrammes de référence.">
 <style>
 :root{color-scheme:light;--papier:#f7f3e8;--encre:#242b24;--att:#536059;--ligne:#d8dacd;--vert:#23513d;--clair:#fdfbf4;--caramel:#bd9569;--case:#f3e1bc;--or:#f9cc62}
 *{box-sizing:border-box}body{margin:0;color:var(--encre);background:var(--papier);font:16px/1.48 system-ui,sans-serif}
@@ -31,6 +31,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{
 details{margin-top:12px;font-size:.92rem}summary{cursor:pointer;font-weight:600}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .sources{margin-top:12px;font-size:.9em}
+.fiches{grid-column:1/-1}.fiche{border-block-end:1px solid var(--ligne);padding:8px 0}.fiche:last-child{border:0}.fiche p{margin:8px 0}.fiche summary{font-size:1.04rem}.fiches-links{display:flex;flex-wrap:wrap;gap:14px;padding-top:8px}.case-result-note{margin-top:4px;color:#68471e}
 button#next-case,button#prev-case{min-width:44px}
 @media(max-width:720px){main{grid-template-columns:1fr;gap:8px}.wrap{padding:10px}.panel{padding:8px}.replay button{padding:4px;font-size:.92rem}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -39,9 +40,9 @@ button#next-case,button#prev-case{min-width:44px}
 </head>
 <body>
 <header><div class="wrap">
-<nav aria-label="Retour"><a href="../compositions.html">← Compositions historiques</a><a href="../">Portfolio</a></nav>
+<nav aria-label="Retour"><a href="../compositions.html">← Compositions historiques</a><a href="#fiches">Les 10 fiches</a><a href="../">Portfolio</a></nav>
 <h1>Atelier des coups</h1>
-<p class="subtitle">Premier chaînon · Doubovy nº 1 à 3</p>
+<p class="subtitle">Doubovy nº 1 à 10 · 21 diagrammes vérifiés</p>
 </div></header>
 <main class="wrap">
 <section class="panel" aria-label="Damier et lecture">
@@ -66,7 +67,13 @@ button#next-case,button#prev-case{min-width:44px}
 <p id="match" class="verdict"></p>
 <p id="source" class="sources"></p>
 <details><summary>Position et solution</summary><pre id="pdn"></pre></details>
-<details><summary>Ce que vérifie le prototype</summary><p>pydraughts valide la légalité des lignes lors de la préparation. Sur cette page, les règles calculent les motifs à partir des offres, des cases d’arrivée et du trajet de la rafle. L’étiquette du livret sert uniquement à comparer le résultat. Cette version ne cherche pas la solution et ne classe pas toutes les variantes.</p><p><a href="./classifieur.mjs">Code des règles</a> · <a href="./README.md">Sources et tests</a></p></details>
+<details><summary>Ce que vérifie le prototype</summary><p>pydraughts valide la légalité des lignes lors de la préparation. Sur cette page, les règles calculent les motifs à partir des offres, des cases d’arrivée et du trajet de la rafle. L’étiquette du livret sert uniquement à comparer le résultat. Cette version ne cherche pas la solution et ne classe pas toutes les variantes.</p><p><a href="https://github.com/machtelinck/portfolio/blob/main/coups/classifieur.mjs">Code des règles</a> · <a href="https://github.com/machtelinck/portfolio/blob/main/coups/test.mjs">Tests</a></p></details>
+</section>
+<section id="fiches" class="panel fiches" aria-labelledby="titre-fiches">
+<h2 id="titre-fiches">Les dix thèmes et leurs tests</h2>
+<p class="subtitle">Définitions reformulées d’après Doubovy (2019), règle testée et limite connue.</p>
+<div id="fiches-list"></div>
+<div class="fiches-links"><a href="https://github.com/machtelinck/portfolio/blob/main/coups/classifieur.mjs">Code de classement</a><a href="https://github.com/machtelinck/portfolio/blob/main/coups/test.mjs">Code des tests</a><a href="https://github.com/machtelinck/portfolio/tree/main/coups">Sources et données</a></div>
 </section>
 </main>
 <noscript><p class="wrap">Activez JavaScript pour rejouer les coups et calculer le thème.</p></noscript>

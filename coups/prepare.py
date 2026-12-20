@@ -35,8 +35,14 @@ def trace(fen, pdn):
             if bool(m.captures)!=("x" in token or ":" in token) or (path[0],path[-1])!=(route[0],route[-1]):continue
             if len(route)>2 and route!=path:continue
             before=b.fen
+            # API interne, pydraughts 0.6.7 : inclut les prises écartées par la majorité,
+            # contrairement à legal_moves(). Le rejeu, lui, n'utilise que legal_moves().
+            routes, victims=b._game.get_moves()
+            offers=[{"origin":r[0][0], "victims":list(c)}
+                    for r,c in zip(routes,victims) if r and c and c[0] is not None]
+            offers=list({(a["origin"],tuple(a["victims"])):a for a in offers}.values())
             b.push(m)
-            search(i+1,steps+[{"before":before,"after":b.fen,"notation":token,"route":path,"captured":m.captures}])
+            search(i+1,steps+[{"before":before,"after":b.fen,"notation":token,"route":path,"captured":m.captures,"offers":offers}])
             b.pop()
     search(0,[])
     if not results: raise ValueError(f"Solution illégale depuis le FEN : {fen}")
