@@ -36,13 +36,15 @@ export function observationsLocales(moves){
    }
   }
   const avant=moves[i-3];
+  let debutPlacement;
   if(avant?.captured?.length&&chain===1&&rafle.captured[1]===fin(avant)
     &&avant.captured.includes(fin(moves[i-4]))&&reponse.captured.includes(fin(pose))){
+   debutPlacement=i-3; // premier don : index i-4, demi-coup i-3
    faits.ordre_placement="2_1";
    faits.offres_successives=2;
    faits.taille_offre_1=avant.captured.length;faits.taille_offre_2=reponse.captured.length;
   }
-  out.push({debut:i-1,fin:i+1,faits});
+  out.push({debut:i-1,fin:i+1,faits,debutPlacement});
  }
  let serie=0,from=0,last=null;
  for(let i=1;i<moves.length;i+=2){

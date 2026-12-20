@@ -1,3 +1,4 @@
+import {lancerPassage,montrerDamier} from "./passage.mjs?v=5";
 import {examples} from "./data.mjs?v=10";
 import {classify, themes, xy} from "./classifieur.mjs?v=12";
 
@@ -5,7 +6,7 @@ const $=id=>document.getElementById(id);
 const mk=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 const SOURCE="http://damier31.free.fr/Doubovy/Coups-basiques-Livret-2019-05-01.pdf";
-let index=0, step=0, timer=null;
+let index=0, step=0, timer=null, annulerPassage=null;
 
 function draw(fen, move, animate){
   const [turn,w,b]=fen.split(":");
@@ -29,26 +30,39 @@ function draw(fen, move, animate){
   $("board").innerHTML=`<svg viewBox="0 0 100 100" role="img" aria-label="Damier. Trait aux ${turn==="W"?"blancs":"noirs"}"><rect width="100" height="100" fill="#f3e1bc"/>${squares}${route.length>1?`<polyline points="${pts}" fill="none" stroke="#543614" stroke-width=".8" stroke-dasharray="1.6 1.1"/>`:""}${pieces}</svg>`;
 }
 
-function paint(n,animate=false){
+function paint(n,animate=false,avantPassage=false){
   const ex=examples[index];
   step=Math.min(Math.max(0,n),ex.moves.length);
   const move=ex.moves[step-1];
-  draw(move?.after ?? ex.fen,move,animate);
-  $("move").textContent=step?`${step} / ${ex.moves.length} demi-coups · ${move.notation.replaceAll("x","×")}`:"Position de départ · Trait aux blancs";
+  draw(move?.after ?? ex.fen,avantPassage?null:move,animate);
+  $("move").textContent=avantPassage?"Avant le demi-coup "+(step+1):step?`${step} / ${ex.moves.length} demi-coups · ${move.notation.replaceAll("x","×")}`:"Position de départ · Trait aux blancs";
   $("prev").disabled=$("reset").disabled=!step;
   $("next").disabled=step===ex.moves.length;
 }
 function stop(){
   if(timer!==null)clearInterval(timer);
-  timer=null;$("play").textContent="Lire";
+  annulerPassage?.();
+  timer=annulerPassage=null;$("play").textContent="Lire";
 }
 function toggle(){
-  if(timer!==null){stop();return;}
+  if(timer!==null||annulerPassage){stop();return;}
   if(step===examples[index].moves.length)paint(0);
   $("play").textContent="Pause";
   const tick=()=>{paint(step+1,true);if($("next").disabled)stop();};
   timer=setInterval(tick,1050);
   tick();
+}
+function lirePassage(debut,fin,total){
+  stop();
+  annulerPassage=lancerPassage({debut,fin,total,afficher:paint,terminer:()=>{
+    annulerPassage=null;
+    $("play").textContent="Lire";
+    $("move").append(document.createTextNode(" · Fin du passage"));
+  }});
+  if(annulerPassage){
+    $("play").textContent="Pause";
+    montrerDamier($("board"),reduce.matches);
+  }
 }
 function showCase(n){
   stop();
@@ -71,8 +85,8 @@ function showCase(n){
   if(!detected.length)$("results").append(mk("p","Non classé par les règles actuelles."));
   for(const m of detected){
     const card=mk("div","");card.className="card";
-    const btn=mk("button","Voir la rafle");
-    btn.onclick=()=>{stop();paint(m.end+1,true);};
+    const btn=mk("button","Rejouer le passage");
+    btn.onclick=()=>lirePassage(m.start+1,m.end+1,ex.moves.length);
     card.append(mk("strong",`Nº ${m.number} · ${m.name}`),mk("p",m.reason),
                 mk("small",`Demi-coups ${m.start+1} à ${m.end+1} · ${m.payoff.replaceAll("x","×")}`),document.createElement("br"),btn);
     if(m.id!==ex.expected) {const note=mk("p","Motif supplémentaire à confirmer sur ce diagramme.");note.className="case-result-note";card.append(note);}

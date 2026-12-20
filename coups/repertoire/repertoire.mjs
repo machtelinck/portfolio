@@ -1,7 +1,8 @@
+import {lancerPassage,montrerDamier} from "../passage.mjs?v=5";
 import {examples as bases} from "../data.mjs?v=10";
 import {xy} from "../classifieur.mjs?v=10";
 import {NOMS} from "./noms.mjs";
-import {evaluer,comparer} from "./evaluer.mjs?v=4";
+import {evaluer,comparer} from "./evaluer.mjs?v=5";
 
 const $=id=>document.getElementById(id);
 const mk=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
@@ -31,7 +32,7 @@ function charger(theme){
   })());
   return groupes.get(n);
 }
-let liste=[], index=[], current=null, exemple=null, step=0, timer=null;
+let liste=[], index=[], current=null, exemple=null, step=0, timer=null, annulerPassage=null;
 function draw(fen, move, animate){
   const [turn,w,b]=fen.split(":");
   const piece={};
@@ -64,17 +65,33 @@ function source(ex) {
   const a=mk("a","Voir le diagramme original (p. "+ex.page+")");
   a.href=SOURCE+"#page="+ex.page;a.target="_blank";a.rel="noopener noreferrer";return a;
 }
-function stop(){if(timer!==null)clearInterval(timer);timer=null;$("play").textContent="Lire";}
-function paint(n,animate=false){
+function stop(){
+  if(timer!==null)clearInterval(timer);
+  annulerPassage?.();
+  timer=annulerPassage=null;$("play").textContent="Lire";
+}
+function paint(n,animate=false,avantPassage=false){
   const moves=exemple?.moves??[];
   step=Math.min(Math.max(0,n),moves.length);
   const move=moves[step-1];
   $("board").replaceChildren();
-  if(exemple?.fen)draw(move?.after??exemple.fen,move,animate);
-  $("move").textContent=!exemple?"":step?step+" / "+moves.length+" demi-coups · "+move.notation.replaceAll("x","×"):"Position de départ · Trait aux "+(exemple.fen[0]==="W"?"blancs":"noirs");
+  if(exemple?.fen)draw(move?.after??exemple.fen,avantPassage?null:move,animate);
+  $("move").textContent=!exemple?"":avantPassage?"Avant le demi-coup "+(step+1):step?step+" / "+moves.length+" demi-coups · "+move.notation.replaceAll("x","×"):"Position de départ · Trait aux "+(exemple.fen[0]==="W"?"blancs":"noirs");
   $("prev").disabled=$("reset").disabled=!step;
   $("next").disabled=step===moves.length;
   $("play").disabled=!moves.length;
+}
+function lirePassage(debut,fin,total){
+  stop();
+  annulerPassage=lancerPassage({debut,fin,total,afficher:paint,terminer:()=>{
+    annulerPassage=null;
+    $("play").textContent="Lire";
+    $("move").append(document.createTextNode(" · Fin du passage"));
+  }});
+  if(annulerPassage){
+    $("play").textContent="Pause";
+    montrerDamier($("board"),reduce.matches);
+  }
 }
 function show(i){
   stop();
@@ -87,10 +104,10 @@ function show(i){
     const id=current.id;
     charger(current.theme).then(()=>{
       if(!positions.has(id))indisponibles.add(id);
-      if(current?.id===id)show(liste.indexOf(current));
+      if(current?.id===id && timer===null && !annulerPassage)show(liste.indexOf(current));
     },()=>{
       indisponibles.add(id);
-      if(current?.id===id)show(liste.indexOf(current));
+      if(current?.id===id && timer===null && !annulerPassage)show(liste.indexOf(current));
     });
   }
   $("no-board").hidden=!!exemple;
@@ -104,7 +121,11 @@ function show(i){
     const c=mk("div","");c.className="card";c.append(mk("strong","Nº "+m.numero+" · "+m.theme));
     if(m.numero===1 && exemple && exemple.moves.length>3)
       c.append(mk("p","La rafle conclut le coup au 3e demi-coup. La reprise éventuelle du rafleur et les coups calmes restent visibles dans la solution."));
-    if(m.fin){const b=mk("button","Voir le passage");b.onclick=()=>{stop();paint(m.fin,true);};c.append(document.createElement("br"),b);}
+    if(m.fin){
+      const b=mk("button","Rejouer le passage");
+      b.onclick=()=>lirePassage(m.debut,m.fin,exemple.moves.length);
+      c.append(mk("p","Demi-coups "+m.debut+" à "+m.fin),b);
+    }
     $("results").append(c);
   }
   $("expected").textContent="Référence Doubovy : nº "+current.theme+" · "+NOMS[current.theme]+".";
@@ -137,7 +158,7 @@ $("prev-case").onclick=()=>show(liste.indexOf(current)-1);
 $("next-case").onclick=()=>show(liste.indexOf(current)+1);
 $("reset").onclick=()=>{stop();paint(0);};$("prev").onclick=()=>{stop();paint(step-1);};$("next").onclick=()=>{stop();paint(step+1,true);};
 $("play").onclick=()=>{
-  if(timer!==null){stop();return;}
+  if(timer!==null||annulerPassage){stop();return;}
   if(!exemple?.moves.length)return;
   if(step>=exemple.moves.length)paint(0);
   $("play").textContent="Pause";
