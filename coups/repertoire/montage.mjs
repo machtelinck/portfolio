@@ -15,7 +15,7 @@ function passages(route){
  return cases;
 }
 // Seules les cases qui doivent être libres dans le trajet effectivement joué.
-function ouverture(moves,j){
+export function ouverture(moves,j){
  const m=moves[j],p=m.route[0],cases=passages(m.route);
  cases.delete(p);
  for(const v of m.captured)cases.delete(v);

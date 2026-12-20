@@ -3,7 +3,7 @@ import {lancerPassage,montrerDamier} from "../passage.mjs?v=5";
 import {examples as bases} from "../data.mjs?v=10";
 import {xy} from "../classifieur.mjs?v=10";
 import {NOMS} from "./noms.mjs";
-import {evaluer,comparer} from "./evaluer.mjs?v=8";
+import {evaluer,comparer} from "./evaluer.mjs?v=9";
 
 const $=id=>document.getElementById(id);
 const mk=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
@@ -82,9 +82,9 @@ function paint(n,animate=false,avantPassage=false,surbrillance=[]){
   $("next").disabled=step===moves.length;
   $("play").disabled=!moves.length;
 }
-function lirePassage(debut,fin,total,{surbrillance=[],finTexte="Fin du passage"}={}){
+function lirePassage(debut,fin,total,{surbrillance=[],paliers=[],finTexte="Fin du passage"}={}){
   stop();
-  annulerPassage=lancerPassage({debut,fin,total,afficher:(n,anime,avant)=>paint(n,anime,avant,surbrillance),terminer:()=>{
+  annulerPassage=lancerPassage({debut,fin,total,afficher:(n,anime,avant)=>paint(n,anime,avant,[...surbrillance,...paliers.filter(p=>p.demiCoup===n||p.demiCoup===n+1).map(p=>p.c)]),terminer:()=>{
     annulerPassage=null;
     $("play").textContent="Lire";
     $("move").append(document.createTextNode(" · "+finTexte));
@@ -170,7 +170,7 @@ function show(i){
     if(m.detail)c.append(mk("p",m.detail));
     if(m.fin){
       const b=mk("button","Rejouer le passage");
-      b.onclick=()=>lirePassage(m.debut,m.fin,exemple.moves.length);
+      b.onclick=()=>lirePassage(m.debut,m.fin,exemple.moves.length,{paliers:g?.paliers});
       c.append(mk("p","Demi-coups "+m.debut+" à "+m.fin),b);
     }
     $("results").append(c);
@@ -180,6 +180,7 @@ function show(i){
   $("match").textContent=STATUT[statut];$("match").className="score";
   const note=exemple?(exemple.note??null):current.note;
   if(note)$("match").append(document.createTextNode(" · "+note));
+  if(current.contraste)$("match").append(mk("p",current.contraste));
   $("source").append(source(current));
   const credit=exemple?.credit??exemple?.byline;
   if(credit)$("source").append(mk("span"," · "+credit));
@@ -214,7 +215,7 @@ $("play").onclick=()=>{
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
 try{
-  const http=await fetch("./index-corpus.json?v=8");
+  const http=await fetch("./index-corpus.json?v=9");
   if(!http.ok)throw Error("Répertoire indisponible.");
   const d=await http.json();index=d.index;
   $("theme").append(new Option("Tous les thèmes",""));

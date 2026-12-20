@@ -1,4 +1,4 @@
-import {montage} from "./montage.mjs?v=1";
+import {montage} from "./montage.mjs?v=2";
 import {xy,pieces,prisesLocales,entreeLunette,enPiedDePoule,enDoubleChevron} from "./geometrie.mjs?v=6";
 /** Petit pont : quelques observables calculables depuis prepare.py.
  * Une observation non calculée est absente, jamais présumée fausse. */

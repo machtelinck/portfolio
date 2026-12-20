@@ -31,3 +31,14 @@ La pièce qui vient de prendre peut être reprise au deuxième chaînon du coup 
 - **30** : la prise adverse place d’abord le premier chaînon en prise, puis une prise suivante vient compléter la rafle.
 
 Ces tests vérifient des mécanismes sur les lignes disponibles : plusieurs motifs peuvent coexister, et un exemple de référence non reconnu reste visible. En particulier, le marchepied III et les notations abrégées non résolues ne sont pas forcés. Pour recalculer la comparaison à partir des traces déjà publiées : `node reindexer.mjs`. Pour exécuter les tests de cette série : `node --test test-trente.mjs`.
+
+## Thèmes 31 à 50
+
+`paliers.mjs` suit les positions **et** l’identité des pièces. Pour un palier, le code vérifie qu’une pièce adverse occupait une case d’atterrissage de la rafle, puis que cette case est restée libre jusqu’à la rafle. Il distingue le tiroir (l’adversaire quitte la case en prenant) de la percée (une prise alliée enlève l’obstacle). Ce modèle ne couvre pas encore tous les trajets de dames ni toutes les variantes du livret.
+
+- **31 à 34** : premier chaînon placé, puis deuxième placé par prise ou après ouverture d’une trappe ; le Canadien vérifie que les deux chaînons sont des dames. Manoury lie deux rafles.
+- **35 à 41** : un premier palier libéré en tiroir ou en percée ; les variantes ajoutent des dépendances entre paliers, leur placement ou l’empilement de pièces.
+- **42 à 49** : le Philippe libère le palier avant de placer le chaînon ; l’inversé place en prise avant de libérer. Les variantes testent notamment quelle prise réutilise la case quittée, et si elle ouvre le palier en tiroir ou en percée.
+- **50** : trois rafles liées par deux ouvertures de cases et le placement de la première victime de la troisième.
+
+Le passage affiché commence à l’action préparatoire observée et marque les cases de palier quand elles se libèrent. Le Bonnard VI est une variante alignée donnée à titre de contraste, pas un positif attendu d’après Doubovy. Lancer `node --test test-cinquante.mjs` pour retrouver les cas et les écarts.
