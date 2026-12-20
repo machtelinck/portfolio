@@ -1,3 +1,4 @@
+import {montage} from "./montage.mjs?v=1";
 import {xy,pieces,prisesLocales,entreeLunette,enPiedDePoule,enDoubleChevron} from "./geometrie.mjs?v=6";
 /** Petit pont : quelques observables calculables depuis prepare.py.
  * Une observation non calculée est absente, jamais présumée fausse. */
@@ -22,7 +23,7 @@ export function observationsLocales(moves){
     preneur:reponse.route[0],arrivee:fin(reponse),offre:fin(pose)};
 
   if([1,2].includes(chain)&&autre&&Array.isArray(reponse.offers)){
-   const obs=reponse.offers.filter(o=>o.origin===autre&&o.victims.length);
+   const obs=reponse.offers.filter(o=>o.origin===autre&&o.victims.some(v=>v!==rafle.route[0]));
    const max=obs.length?Math.max(...obs.map(o=>o.victims.length)):null;
    if(max!==null&&max<reponse.captured.length){
     faits.concurrence_majoritaire_mutuelle=true;
@@ -72,7 +73,9 @@ export function observationsLocales(moves){
    faits.offres_successives=2;
    faits.taille_offre_1=avant.captured.length;faits.taille_offre_2=reponse.captured.length;
   }
-  out.push({debut:i-1,fin:i+1,faits,debutPlacement,geometrie});
+  const preuves={};
+  montage(moves,i,faits,preuves);
+  out.push({debut:i-1,fin:i+1,faits,debutPlacement,geometrie,preuves});
  }
  let serie=0,from=0,last=null;
  for(let i=1;i<moves.length;i+=2){

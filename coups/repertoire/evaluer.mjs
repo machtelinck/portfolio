@@ -1,16 +1,17 @@
-import {classer} from "./classer.mjs?v=3";
+import {classer} from "./classer.mjs?v=4";
 import {estCoupDirect} from "../coup-direct.mjs?v=6";
-import {observationsLocales, jarnacInverseDiffere} from "./lire-trace.mjs?v=6";
+import {observationsLocales, jarnacInverseDiffere} from "./lire-trace.mjs?v=8";
 export function evaluer(moves,{complete=true}={}) {
   const motifs = new Map(), ecartees = new Map();
   const episodes = observationsLocales(moves);
   const direct = estCoupDirect(moves,{complete});
-  for (const {debut,fin,faits,debutPlacement,geometrie} of episodes) {
+  for (const {debut,fin,faits,debutPlacement,geometrie,preuves} of episodes) {
     const {motifs: oui, ecartes} = classer({...faits, coup_direct_entier: debut===1 && fin===3 ? direct : false});
     for(const m of oui) if(!motifs.has(m.numero)){
       // Napoléon et double-bis reposent aussi sur la première offre et sa réponse.
       const borne=[2,3].includes(m.numero) ? (debutPlacement??debut) : debut;
-      motifs.set(m.numero,{...m,debut:borne,fin,geometrie,observations:faits});
+      const preuve=preuves?.[m.numero];
+      motifs.set(m.numero,{...m,debut:preuve?.debut??borne,fin:preuve?.fin??fin,geometrie,detail:preuve?.detail,observations:faits});
     }
     for(const m of ecartes) ecartees.set(m.numero,(ecartees.get(m.numero)||0)+1);
   }

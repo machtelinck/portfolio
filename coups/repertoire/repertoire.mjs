@@ -3,7 +3,7 @@ import {lancerPassage,montrerDamier} from "../passage.mjs?v=5";
 import {examples as bases} from "../data.mjs?v=10";
 import {xy} from "../classifieur.mjs?v=10";
 import {NOMS} from "./noms.mjs";
-import {evaluer,comparer} from "./evaluer.mjs?v=6";
+import {evaluer,comparer} from "./evaluer.mjs?v=8";
 
 const $=id=>document.getElementById(id);
 const mk=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
@@ -153,7 +153,7 @@ function show(i){
   afficherLunettes(exemple);
   const r=exemple?.moves?.length?evaluer(exemple.moves,{complete:!exemple.note}):null;
   const motifs=exemple?(r?.motifs??[]):current.motifs.map(numero=>({numero,theme:NOMS[numero]}));
-  if(!motifs.length)$("results").append(mk("p","Aucun motif estampillé par le code naïf."));
+  if(!motifs.length)$("results").append(mk("p","Aucun thème détecté par les règles actuelles."));
   for(const m of motifs){
     const c=mk("div","");c.className="card";c.append(mk("strong","Nº "+m.numero+" · "+m.theme));
     if(m.numero===1 && exemple && exemple.moves.length>3)
@@ -167,6 +167,7 @@ function show(i){
       if(m.numero===14)c.append(mk("p","La prise adverse fait deux virages successifs du même côté."));
       if(m.numero===15)c.append(mk("p","Les deux trajets commencent par le même chevron."));
     }
+    if(m.detail)c.append(mk("p",m.detail));
     if(m.fin){
       const b=mk("button","Rejouer le passage");
       b.onclick=()=>lirePassage(m.debut,m.fin,exemple.moves.length);
@@ -213,7 +214,7 @@ $("play").onclick=()=>{
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
 try{
-  const http=await fetch("./index-corpus.json?v=6");
+  const http=await fetch("./index-corpus.json?v=8");
   if(!http.ok)throw Error("Répertoire indisponible.");
   const d=await http.json();index=d.index;
   $("theme").append(new Option("Tous les thèmes",""));
@@ -228,6 +229,6 @@ $("own-file").onchange=async()=>{
     const d=JSON.parse(await file.text());
     if(!valide(d)||!d.moves.length)throw Error("Il faut une position et une trace issue de prepare.py.");
     const r=evaluer(d.moves,{complete:d.complete!==false});
-    output.textContent=r.motifs.length?r.motifs.map(m=>"Nº "+m.numero+" · "+m.theme).join(" ; "):"Aucun motif estampillé par le code naïf.";
+    output.textContent=r.motifs.length?r.motifs.map(m=>"Nº "+m.numero+" · "+m.theme).join(" ; "):"Aucun thème détecté par les règles actuelles.";
   }catch(e){output.textContent="Trace non classée : "+e.message;}
 };
