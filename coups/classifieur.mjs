@@ -1,5 +1,5 @@
 /** Dix premiers motifs selon Doubovy. Aucun nom de position ni étiquette attendue dans les règles. */
-import {themes} from "./themes.mjs";
+import {themes} from "./themes.mjs?v=10";
 export {themes};
 const end = move => move.route.at(-1);
 export const xy = n => {
