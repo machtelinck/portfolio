@@ -49,7 +49,9 @@ def token_match(token,m):
  a,z=m.steps_move[0],m.steps_move[-1]
  if (take or any(c in token for c in 'x×:')) and not m.captures:return False
  if end:return a==int(digits) and z==int(end)
- if len(digits)<=2:return z==int(digits)
+ if len(digits)<=2:
+  # Une capture abrégée comme 36x peut désigner la pièce qui prend.
+  return z==int(digits) or bool(take) and a==int(digits)
  return any(a==int(digits[:cut]) and (z==int(digits[cut:]) or len(digits[cut:])==1 and z%10==int(digits[cut:])) for cut in (1,2) if 0<cut<len(digits))
 def parse(s):
  s=s.replace('−','-').replace('–','-').replace('…','').strip()

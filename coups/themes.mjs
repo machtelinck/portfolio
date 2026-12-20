@@ -4,7 +4,7 @@ const entry=(number,name,definition,rule,limit)=>({number,name,page:number+9,def
 export const themes=Object.freeze({
  direct:entry(1,"Coup direct",
    "On fait venir la première pièce que l’on prendra dans la rafle finale. Des pièces prises plus tard dans cette rafle peuvent avoir été amenées auparavant.",
-   "Le premier demi-coup offre une pièce. L’adversaire la prend, puis sa pièce est la première victime de la reprise au troisième demi-coup.",
+   "Le premier demi-coup offre une pièce. L’adversaire la prend, puis sa pièce est reprise dans la rafle du troisième demi-coup, pas nécessairement en premier.",
    "La reprise immédiate du rafleur et les coups sans prise qui suivent ne sont pas un nouveau mécanisme. Une autre série de prises reste à interpréter."),
  napoleon:entry(2,"Coup Napoléon",
    "Forme renversée du coup direct : le deuxième chaînon est placé avant le premier.",

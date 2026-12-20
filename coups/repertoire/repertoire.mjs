@@ -1,8 +1,9 @@
+import {lunettes,entreeLunette} from "./geometrie.mjs?v=6";
 import {lancerPassage,montrerDamier} from "../passage.mjs?v=5";
 import {examples as bases} from "../data.mjs?v=10";
 import {xy} from "../classifieur.mjs?v=10";
 import {NOMS} from "./noms.mjs";
-import {evaluer,comparer} from "./evaluer.mjs?v=5";
+import {evaluer,comparer} from "./evaluer.mjs?v=6";
 
 const $=id=>document.getElementById(id);
 const mk=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
@@ -15,7 +16,7 @@ function charger(theme){
   const n=String(Math.ceil(theme/10)).padStart(2,"0");
   if(!groupes.has(n))groupes.set(n,(async()=>{
     try {
-      const http=await fetch("./positions/"+n+".json?v=2");
+      const http=await fetch("./positions/"+n+".json?v=6");
       if(!http.ok)throw Error("Diagrammes indisponibles.");
       const groupe=await http.json();
       for(const [id,[fen,credit,note,plans]] of Object.entries(groupe)){
@@ -33,11 +34,11 @@ function charger(theme){
   return groupes.get(n);
 }
 let liste=[], index=[], current=null, exemple=null, step=0, timer=null, annulerPassage=null;
-function draw(fen, move, animate){
+function draw(fen, move, animate, surbrillance=[]){
   const [turn,w,b]=fen.split(":");
   const piece={};
   for(const field of [w,b]) for(const p of field.slice(1).split(",")) if(p)piece[Number(p.replace(/^K/,""))]=[field[0],p.startsWith("K")];
-  const route=move?.route ?? [], dest=route.at(-1), marks=new Set(route);
+  const route=move?.route ?? [], dest=route.at(-1), marks=new Set([...route,...surbrillance]);
   const pts=route.map(n=>xy(n).map(v=>10*v+5).join(",")).join(" ");
   let squares="",pieces="";
   for(let n=1;n<=50;n++){
@@ -93,10 +94,36 @@ function lirePassage(debut,fin,total){
     montrerDamier($("board"),reduce.matches);
   }
 }
+function afficherLunettes(x){
+  const bloc=$("lunettes");
+  bloc.replaceChildren();
+  if(!x?.fen)return;
+  const depart=lunettes(x.fen);
+  const entrees=(x.moves??[]).flatMap((m,i)=>entreeLunette(m).map(l=>({...l,i})));
+  if(!depart.length&&!entrees.length){
+    bloc.append(mk("p","Aucune lunette au départ ni entrée en lunette dans la ligne reconstruite."));
+    return;
+  }
+  function ajouter(l,info,i){
+    const row=mk("p",info+" : case "+l.centre+" ("+l.type+"), entre "+l.bords.join(" et ")+". ");
+    const b=mk("button","Montrer sur le damier");
+    b.onclick=()=>{
+      stop();paint(i,false,true);
+      const avant=i?x.moves[i-1].after:x.fen;
+      draw(avant,null,false,[l.centre,...l.bords]);
+      $("move").textContent="Lunette : case "+l.centre+" entre "+l.bords.join(" et ");
+      montrerDamier($("board"),reduce.matches);
+    };
+    row.append(b);bloc.append(row);
+  }
+  depart.forEach(l=>ajouter(l,"Au départ",0));
+  entrees.forEach(l=>ajouter(l,"Entrée au demi-coup "+(l.i+1),l.i));
+}
 function show(i){
   stop();
   current=liste[Math.min(Math.max(0,i),liste.length-1)]??null;
   $("results").replaceChildren();$("source").replaceChildren();$("expected").textContent="";
+  $("lunettes").replaceChildren();
   $("pdn").textContent="";$("match").textContent="";
   $("prev-case").disabled=!current||i<=0;$("next-case").disabled=!current||i>=liste.length-1;$("case").disabled=!current;
   exemple=current?(positions.get(current.id)??demos.get(current.base)):null;
@@ -114,6 +141,7 @@ function show(i){
   $("no-board").textContent=current?(indisponibles.has(current.id)?"Damier indisponible. Le lien vers le diagramme original reste accessible.":"Chargement du damier…"):"Aucun exemple pour ces filtres.";
   if(!current){paint(0);return;}
   $("case").value=current.id;
+  afficherLunettes(exemple);
   const r=exemple?.moves?.length?evaluer(exemple.moves,{complete:!exemple.note}):null;
   const motifs=exemple?(r?.motifs??[]):current.motifs.map(numero=>({numero,theme:NOMS[numero]}));
   if(!motifs.length)$("results").append(mk("p","Aucun motif estampillé par le code naïf."));
@@ -121,6 +149,15 @@ function show(i){
     const c=mk("div","");c.className="card";c.append(mk("strong","Nº "+m.numero+" · "+m.theme));
     if(m.numero===1 && exemple && exemple.moves.length>3)
       c.append(mk("p","La rafle conclut le coup au 3e demi-coup. La reprise éventuelle du rafleur et les coups calmes restent visibles dans la solution."));
+    const g=m.geometrie;
+    if(m.numero>=10 && m.numero<=15 && g?.longueurs){
+      c.append(mk("p","Le "+g.preneur+" prend "+g.longueurs[0]+" pièces contre "+g.longueurs[1]+
+        " pour le "+g.concurrent+". L’arrivée en "+g.second+" fournit le deuxième chaînon."));
+      if(m.observations?.placement_differe)c.append(mk("p","Le deuxième chaînon est placé avant une autre rafle. Il reste sur sa case jusqu’à la reprise montrée ici."));
+      if(m.numero===13)c.append(mk("p","Le rafleur peut déjà prendre le premier chaînon avant la réponse adverse."));
+      if(m.numero===14)c.append(mk("p","La prise adverse fait deux virages successifs du même côté."));
+      if(m.numero===15)c.append(mk("p","Les deux trajets commencent par le même chevron."));
+    }
     if(m.fin){
       const b=mk("button","Rejouer le passage");
       b.onclick=()=>lirePassage(m.debut,m.fin,exemple.moves.length);
@@ -167,7 +204,7 @@ $("play").onclick=()=>{
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
 try{
-  const http=await fetch("./index-corpus.json?v=4");
+  const http=await fetch("./index-corpus.json?v=6");
   if(!http.ok)throw Error("Répertoire indisponible.");
   const d=await http.json();index=d.index;
   $("theme").append(new Option("Tous les thèmes",""));

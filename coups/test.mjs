@@ -7,7 +7,7 @@ for(const ex of examples) test(ex.id,()=>{
   const results=classify(ex.moves);
   // La planche 1-I contient une conversion ; la planche 1-II reste un écart.
   // Les formes nommées en exactement trois demi-coups gardent leur autre étiquette.
-  const aussiDirect=["normand-1","normand-renverse-1","kleute-renverse-1"];
+  const aussiDirect=["normand-1","normand-renverse-1","kleute-renverse-1","jarnac-1","jarnac-2"];
   const expected=ex.id==="direct-ii"?[]:aussiDirect.includes(ex.id)?["direct",ex.expected]:[ex.expected];
   assert.deepEqual([...new Set(results.map(m=>m.id))],expected);
   assert(results.every(m=>m.end>=m.start+2));

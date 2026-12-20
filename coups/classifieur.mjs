@@ -1,6 +1,6 @@
-import {estCoupDirect} from "./coup-direct.mjs?v=4";
+import {estCoupDirect} from "./coup-direct.mjs?v=6";
 /** Dix premiers motifs selon Doubovy. Aucun nom de position ni étiquette attendue dans les règles. */
-import {themes} from "./themes.mjs?v=12";
+import {themes} from "./themes.mjs?v=14";
 export {themes};
 const end = move => move.route.at(-1);
 export const xy = n => {

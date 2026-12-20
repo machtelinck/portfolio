@@ -5,7 +5,7 @@ export function estCoupDirect(moves,{complete=true}={}) {
   const [don,prise,rafle]=moves;
   const pionOffert=don.route.at(-1), preneur=prise.route.at(-1);
   if (don.captured.length || !prise.captured.includes(pionOffert) ||
-      rafle.captured[0]!==preneur) return false;
+      !rafle.captured.includes(preneur)) return false;
   const apres=rafle.route.at(-1);
   for (let i=3;i<moves.length;i++){
     const captures=moves[i].captured;

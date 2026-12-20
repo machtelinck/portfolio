@@ -39,17 +39,17 @@ button#next-case,button#prev-case{min-width:44px}
 .controls{display:grid;grid-template-columns: minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
 .controls label{display:grid;gap:4px;min-width:0;font-size:.86rem;color:var(--att)}
 .controls select{min-width:0;width:100%;text-overflow:ellipsis}
-.counter{font-size:.84rem;margin:4px 0;color:var(--att)}
+#lunettes p{margin-block:.45rem}.counter{font-size:.84rem;margin:4px 0;color:var(--att)}
 #no-board{padding:10px 0;color:var(--att)}.score{padding:.5rem .65rem;background:#e8eee1;border-radius:6px;margin:.45rem 0}
 
 </style>
-<script type="module" src="./repertoire.mjs?v=5"></script>
+<script type="module" src="./repertoire.mjs?v=6"></script>
 </head>
 <body>
 <header><div class="wrap">
 <nav aria-label="Retour"><a href="../">← Atelier des dix premiers</a><a href="../../compositions.html">Compositions historiques</a><a href="../../">Portfolio</a></nav>
 <h1>Répertoire des coups</h1>
-<p class="subtitle">186 thèmes de Doubovy · comparaison avec le classifieur naïf</p>
+<p class="subtitle">186 thèmes de Doubovy · règles affinées du nº 1 au nº 15</p>
 </div></header>
 <main class="wrap">
 <section class="panel" aria-label="Damier et lecture">
@@ -78,6 +78,7 @@ button#next-case,button#prev-case{min-width:44px}
 <p id="expected" class="meta verdict"></p>
 <p id="match" class="verdict"></p>
 <p id="source" class="sources"></p>
+<details><summary>Lunettes sur le damier</summary><p>Une case vide entre deux pions sur la même diagonale. Le code distingue les deux couleurs et vérifie si un coup entre dans cette case. Une proximité seule ne prouve pas le thème. <a href="https://www.ffjd.fr/Web/index.php?cours=0&amp;page=tactique">Définition FFJD</a>.</p><div id="lunettes"></div></details>
 <details><summary>Position et solution</summary><pre id="pdn"></pre></details>
 <details><summary>Comment lire les résultats</summary><p>Le thème donné par Doubovy sert de référence, jamais d’entrée du classifieur. Un exemple peut recevoir plusieurs étiquettes. Pour le coup direct (nº 1), les trois premiers demi-coups constituent le mécanisme : don, prise, rafle. Une reprise immédiate du rafleur ou une fin calme ne prolongent pas le mécanisme ; une autre série de prises reste à interpréter. « Indéterminé » signifie que la trace ne contient pas les observations nécessaires. « Écart » ne départage pas la règle, la reconstruction de la ligne et l’étiquette de référence.</p></details>
 </section>

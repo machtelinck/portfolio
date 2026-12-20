@@ -1,18 +1,22 @@
 import {classer} from "./classer.mjs?v=3";
-import {estCoupDirect} from "../coup-direct.mjs?v=4";
-import {observationsLocales} from "./lire-trace.mjs?v=5";
+import {estCoupDirect} from "../coup-direct.mjs?v=6";
+import {observationsLocales, jarnacInverseDiffere} from "./lire-trace.mjs?v=6";
 export function evaluer(moves,{complete=true}={}) {
   const motifs = new Map(), ecartees = new Map();
   const episodes = observationsLocales(moves);
   const direct = estCoupDirect(moves,{complete});
-  for (const {debut,fin,faits,debutPlacement} of episodes) {
+  for (const {debut,fin,faits,debutPlacement,geometrie} of episodes) {
     const {motifs: oui, ecartes} = classer({...faits, coup_direct_entier: debut===1 && fin===3 ? direct : false});
     for(const m of oui) if(!motifs.has(m.numero)){
       // Napoléon et double-bis reposent aussi sur la première offre et sa réponse.
       const borne=[2,3].includes(m.numero) ? (debutPlacement??debut) : debut;
-      motifs.set(m.numero,{...m,debut:borne,fin});
+      motifs.set(m.numero,{...m,debut:borne,fin,geometrie,observations:faits});
     }
     for(const m of ecartes) ecartees.set(m.numero,(ecartees.get(m.numero)||0)+1);
+  }
+  if(!motifs.has(11)){
+    const differe=jarnacInverseDiffere(moves);
+    if(differe)motifs.set(11,{numero:11,theme:"Coup de Jarnac inversé",...differe});
   }
   if(direct===false)ecartees.set(1,episodes.length);
   return {motifs:[...motifs.values()].sort((a,b)=>a.numero-b.numero),

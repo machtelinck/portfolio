@@ -1,6 +1,7 @@
+import {xy,pieces,prisesLocales,entreeLunette,enPiedDePoule,enDoubleChevron} from "./geometrie.mjs?v=6";
 /** Petit pont : quelques observables calculables depuis prepare.py.
  * Une observation non calculée est absente, jamais présumée fausse. */
-const fin=m=>m.route.at(-1), xy=n=>{const r=Math.floor((n-1)/5);return [2*((n-1)%5)+1-r%2,r];};
+const fin=m=>m.route.at(-1);
 const vec=(a,b)=>{const [u,v]=xy(a),[x,y]=xy(b);return [Math.sign(x-u),Math.sign(y-v)].join(",");};
 const adjacent=(a,b)=>{const [u,v]=xy(a),[x,y]=xy(b);return Math.abs(x-u)===1&&Math.abs(y-v)===1;};
 
@@ -17,13 +18,29 @@ export function observationsLocales(moves){
    faits.angle_debut_rafle=vec(rafle.route[0],rafle.route[1])!==vec(rafle.route[1],rafle.route[2]);
   }
   const autre=rafle.captured[chain===1?1:0];
+  const geometrie={lunettes:entreeLunette(pose),premier:rafle.captured[0],second:rafle.captured[1],
+    preneur:reponse.route[0],arrivee:fin(reponse),offre:fin(pose)};
+
   if([1,2].includes(chain)&&autre&&Array.isArray(reponse.offers)){
    const obs=reponse.offers.filter(o=>o.origin===autre&&o.victims.length);
-   if(obs.length && Math.max(...obs.map(o=>o.victims.length))<reponse.captured.length){
+   const max=obs.length?Math.max(...obs.map(o=>o.victims.length)):null;
+   if(max!==null&&max<reponse.captured.length){
     faits.concurrence_majoritaire_mutuelle=true;
+    geometrie.concurrent=autre;
+    geometrie.longueurs=[reponse.captured.length,max];
     const don=fin(pose);
     if(!reponse.captured.includes(don))faits.declencheur="absent";
-    else if(chain===2&&adjacent(don,reponse.route[0]))faits.declencheur="colle_2";
+    else if(chain===2){
+     const avantPrise=reponse.before?pieces(reponse.before):null;
+     const premier=obs.some(o=>o.victims[0]===don)
+       &&(adjacent(don,autre)||avantPrise&&prisesLocales(avantPrise,autre).some(p=>p.victime===don));
+     const deuxieme=adjacent(don,reponse.route[0])
+       ||reponse.captured[0]===don&&avantPrise&&prisesLocales(avantPrise,reponse.route[0]).some(p=>p.victime===don);
+     if(premier&&deuxieme)faits.declencheur="colle_1_et_2";
+     else if(premier)faits.declencheur="colle_1";
+     else if(deuxieme)faits.declencheur="colle_2";
+     else faits.declencheur="hors_collage";
+    }
     else if(chain===1){
      const contact=adjacent(don,autre);
      if(contact&&obs.some(o=>o.victims.includes(don))&&reponse.captured.at(-1)===don)faits.declencheur="colle_2";
@@ -32,7 +49,18 @@ export function observationsLocales(moves){
     const a=vec(reponse.route.at(-2),fin(reponse)),b=vec(fin(reponse),rafle.route[0]);
     if(a===b)faits.arrivee_rafleur="axe";
     else if(adjacent(fin(reponse),rafle.route[0]))faits.arrivee_rafleur="laterale";
-    // Rafleur déjà en prise : non inféré de la seule géométrie.
+    if(chain===2){
+     const rafleur=rafle.route[0], premier=rafle.captured[0];
+     if(reponse.before){
+      const avant=pieces(reponse.before);
+      if(avant.has(rafleur)&&avant.has(premier)){
+       faits.rafleur_pret_avant=prisesLocales(avant,rafleur).some(p=>p.victime===premier);
+      }
+     }
+     const rivalEnPied=obs.some(o=>o.victims.length===2&&o.victims.every(v=>reponse.captured.includes(v)));
+     faits.prise_pied_de_poule=enPiedDePoule(reponse.route)&&rivalEnPied;
+     faits.forme_trajectoire=enDoubleChevron(reponse.route,rafle.route)?"double_chevron":"autre";
+    }
    }
   }
   const avant=moves[i-3];
@@ -44,7 +72,7 @@ export function observationsLocales(moves){
    faits.offres_successives=2;
    faits.taille_offre_1=avant.captured.length;faits.taille_offre_2=reponse.captured.length;
   }
-  out.push({debut:i-1,fin:i+1,faits,debutPlacement});
+  out.push({debut:i-1,fin:i+1,faits,debutPlacement,geometrie});
  }
  let serie=0,from=0,last=null;
  for(let i=1;i<moves.length;i+=2){
@@ -57,4 +85,33 @@ export function observationsLocales(moves){
   }else{serie=0;last=null;}
  }
  return out;
+}
+
+/** Le deuxième chaînon peut déjà être placé quelques temps avant la rafle.
+ * On conserve ce lien seulement si les trois pièces restent sur leurs cases
+ * et si les deux premiers sauts sont déjà possibles juste après le placement. */
+export function jarnacInverseDiffere(moves){
+ for(let i=4;i<moves.length;i+=2){
+  const rafle=moves[i], [premier,second]=rafle.captured, rafleur=rafle.route[0];
+  if(!second)continue;
+  for(let j=i-3;j>=Math.max(1,i-5);j-=2){
+   const prise=moves[j], pose=moves[j-1], offre=fin(pose);
+   if(fin(prise)!==second||!prise.captured.includes(offre)||!prise.after)continue;
+   const offreCourte=(prise.offers??[]).filter(o=>o.origin===premier);
+   if(!offreCourte.some(o=>o.victims[0]===offre))continue;
+   const max=Math.max(...offreCourte.map(o=>o.victims.length));
+   if(max>=prise.captured.length)continue;
+   const points=[premier,second,rafleur];
+   if(moves.slice(j+1,i).some(m=>points.includes(m.route[0])||m.captured.some(p=>points.includes(p))))continue;
+   const p=pieces(prise.after);
+   const [,a,b]=rafle.route, piece=p.get(rafleur);
+   if(!piece||!prisesLocales(p,rafleur).some(x=>x.victime===premier&&x.arrivee===a))continue;
+   p.delete(rafleur);p.delete(premier);p.set(a,piece);
+   if(!prisesLocales(p,a).some(x=>x.victime===second&&x.arrivee===b))continue;
+   return {debut:j,fin:i+1,geometrie:{premier,second,arrivee:second,offre,
+     preneur:prise.route[0],concurrent:premier,longueurs:[prise.captured.length,max],
+     lunettes:entreeLunette(pose)},observations:{placement_differe:true}};
+  }
+ }
+ return null;
 }

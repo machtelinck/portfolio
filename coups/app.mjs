@@ -1,6 +1,6 @@
 import {lancerPassage,montrerDamier} from "./passage.mjs?v=5";
 import {examples} from "./data.mjs?v=10";
-import {classify, themes, xy} from "./classifieur.mjs?v=12";
+import {classify, themes, xy} from "./classifieur.mjs?v=14";
 
 const $=id=>document.getElementById(id);
 const mk=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
