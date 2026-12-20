@@ -15,6 +15,7 @@ if(process.argv[1]&&process.argv[1]===decodeURIComponent(import.meta.url.slice(7
  const index=JSON.parse(lire(url("index-corpus.json")));
  const groupes=Array.from({length:19},(_,i)=>JSON.parse(lire(url("./positions/"+String(i+1).padStart(2,"0")+".json"))));
  const positions=Object.assign({},...groupes);
+ index.index=index.index.filter(ref=>ref.theme<=181);
  index.compte={};
  for(const ref of index.index){
   const {moves,note}=reconstruire(positions[ref.id]);

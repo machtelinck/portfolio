@@ -29,11 +29,11 @@ test("Une dame peut prendre le pion offert à distance, pas à travers deux piè
 test("Planche 10-I : deuxième chaînon et double étiquette, sans référence fournie",()=>{
  const {moves}=cas("d10-1");
  const out=evaluer(moves).motifs;
- assert.deepEqual(out.map(m=>m.numero),[1,10]);
+ assert.deepEqual(out.map(m=>m.numero).filter(n=>n<=15),[1,10]);
  assert.deepEqual([out[1].debut,out[1].fin,out[1].geometrie.second],[1,3,18]);
  assert.deepEqual(out[1].geometrie.longueurs,[2,1]);
  const sansConcurrence=structuredClone(moves);sansConcurrence[1].offers=sansConcurrence[1].offers.filter(o=>o.origin===36);
- assert.deepEqual(evaluer(sansConcurrence).motifs.map(m=>m.numero),[1]);
+ assert.deepEqual(evaluer(sansConcurrence).motifs.map(m=>m.numero).filter(n=>n<=15),[1]);
 });
 test("Le Jarnac inversé différé conserve le placement et la dernière rafle",()=>{
  const {moves}=cas("d11-3");

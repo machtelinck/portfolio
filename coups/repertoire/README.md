@@ -1,6 +1,6 @@
 # Atelier expérimental des coups
 
-Les 716 positions sont consultables directement. La référence est l’édition 2019 de Nicolas Doubovy, avec lien vers la page d’origine et crédit relevé quand disponible. Les données publiées représentent uniquement les cases, les lignes reconstruites et les résultats du classifieur ; le PDF, ses images et son texte ne sont pas inclus. L’atelier des dix premiers thèmes n’est pas remplacé.
+Les 700 exemples des thèmes 1 à 181 sont consultables directement. Les 16 diagrammes des thèmes 182 à 186 sont conservés dans les données sources, mais exclus de l’index et du classifieur. La référence est l’édition 2019 de Nicolas Doubovy, avec lien vers la page d’origine et crédit relevé quand disponible. Les données publiées représentent uniquement les cases, les lignes reconstruites et les résultats du classifieur ; le PDF, ses images et son texte ne sont pas inclus. L’atelier des dix premiers thèmes n’est pas remplacé.
 
 Pour reconstruire le corpus de travail à partir de la source :
 ```sh
@@ -53,3 +53,18 @@ Le passage affiché commence à l’action préparatoire observée et marque les
 - **93 à 100 : temps de repos.** Reconstituer les prises candidates, y compris les minoritaires, avant de comparer leurs longueurs et leurs diagonales. Une égalité, une priorité ou un croisement ne s’infère pas à partir du seul trajet effectivement joué.
 
 Pour reconstruire des préfixes à partir du corpus de travail : `python relire-prefixes.py corpus-local.json ID...`. En cas de notation ambiguë, le script ne publie que le début partagé par toutes les suites légales complètes ; faute de préfixe utilisable, il ne change rien. Le statut signale explicitement un rejeu partiel. Les tests de la série se lancent avec `node --test test-cent.mjs`.
+
+## Thèmes 101 à 181
+
+`plateau181.mjs` suit les identités et rejoue les choix légaux en appliquant la majorité. `arrets181.mjs` observe les appuis, butées, promotions, verrous et issues des pièces enfermées. `suites181.mjs` examine les reprises en chaîne, les alternatives et les trajets. Le thème 180 conserve le test de la même pièce adverse qui prend au moins trois fois de suite.
+
+Pour les thèmes qui dépendent de plusieurs réponses, une seule branche lue n’est pas une preuve. Les tests de capture forcée se limitent à cinq demi-coups après la réponse et à un budget de recherche ; ils établissent la capture d’une pièce, **pas** la victoire de partie. Les conditions partielles visibles sous « Pistes non confirmées » ne donnent pas d’étiquette. Les boucles 174 et 175 peuvent être établies sur le dernier damier vérifié lorsque les deux parcours y sont légaux ; dans ce cas le site ne choisit pas lequel appartient à la solution.
+
+Pour préparer la revue des écarts :
+```sh
+node reindexer.mjs
+node --test test-181.mjs
+node audit181.mjs > audit-181.json
+```
+
+L’audit sépare les rejeux complets, partiels et absents. Pour chaque thème, il liste les références retrouvées, les cas à relire et les coétiquettes. Une coétiquette n’est pas un faux positif automatique : le livret ne donne pas une annotation exhaustive pour chaque diagramme. Ce corpus a servi à la mise au point des règles ; les nombres ne constituent pas une mesure de généralisation sur des positions indépendantes.
