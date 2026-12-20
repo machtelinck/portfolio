@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Répertoire des coups · Drush Tactics</title>
+<meta name="description" content="Index des exemples du livret de Nicolas Doubovy et classement expérimental.">
+<style>
+:root{color-scheme:light;--papier:#f7f3e8;--encre:#242b24;--att:#536059;--ligne:#d8dacd;--vert:#23513d;--clair:#fdfbf4;--caramel:#bd9569;--case:#f3e1bc;--or:#f9cc62}
+*{box-sizing:border-box}body{margin:0;color:var(--encre);background:var(--papier);font:16px/1.48 system-ui,sans-serif}
+a{color:var(--vert);text-underline-offset:.18em}
+header{background:#e8eee1;border-bottom:1px solid var(--ligne)}
+.wrap{max-width:980px;margin:auto;padding:12px 16px}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.04;margin:10px 0 2px}
+h2{font-size:1.2rem;margin:0 0 5px}
+p{margin:0}.subtitle,.meta,small{color:var(--att)}
+nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem}
+main{display:grid;grid-template-columns:minmax(0,530px) minmax(0,1fr);gap:18px;align-items:start}
+.panel{min-width:0;background:var(--clair);border:1px solid var(--ligne);border-radius:11px;padding:12px}
+.case-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.case-row select{flex:1;min-width:134px;max-width:100%}
+button,select{min-height:44px;background:white;color:var(--encre);border:1px solid #8e9b90;border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #916120;outline-offset:2px}
+.primary{color:white;background:var(--vert);border-color:var(--vert)}
+#board{width:min(100%,54svh);margin:auto}#board svg{width:100%;height:auto;display:block;border:1px solid #725537;border-radius:5px}
+#move{min-height:1.5em;margin:4px 0;font-variant-numeric:tabular-nums}
+.replay{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.card{margin-top:8px;padding:9px 10px;border-left:3px solid var(--vert);background:#e8eee1}
+.card button{margin-top:6px}.verdict{margin-top:8px;font-size:.92em}.verdict.ok{color:#245135;font-weight:650}
+details{margin-top:12px;font-size:.92rem}summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.sources{margin-top:12px;font-size:.9em}
+.fiches{grid-column:1/-1}.fiche{border-block-end:1px solid var(--ligne);padding:8px 0}.fiche:last-child{border:0}.fiche p{margin:8px 0}.fiche summary{font-size:1.04rem}.fiches-links{display:flex;flex-wrap:wrap;gap:14px;padding-top:8px}.case-result-note{margin-top:4px;color:#68471e}
+button#next-case,button#prev-case{min-width:44px}
+@media(max-width:720px){main{grid-template-columns:1fr;gap:8px}.wrap{padding:10px}.panel{padding:8px}.replay button{padding:4px;font-size:.92rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.controls{display:grid;grid-template-columns: minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
+.controls label{display:grid;gap:4px;min-width:0;font-size:.86rem;color:var(--att)}
+.controls select{min-width:0;width:100%;text-overflow:ellipsis}
+.counter{font-size:.84rem;margin:4px 0;color:var(--att)}
+#no-board{padding:10px 0;color:var(--att)}.score{padding:.5rem .65rem;background:#e8eee1;border-radius:6px;margin:.45rem 0}
+.import{display:block;margin:.55rem 0}#import-status{font-size:.92em;margin:.4rem 0}
+</style>
+<script type="module" src="./repertoire.mjs?v=1"></script>
+</head>
+<body>
+<header><div class="wrap">
+<nav aria-label="Retour"><a href="../">← Atelier des dix premiers</a><a href="../../compositions.html">Compositions historiques</a><a href="../../">Portfolio</a></nav>
+<h1>Répertoire des coups</h1>
+<p class="subtitle">186 thèmes de Doubovy · comparaison avec le classifieur naïf</p>
+</div></header>
+<main class="wrap">
+<section class="panel" aria-label="Damier et lecture">
+<div class="controls">
+<label>Thème du livret<select id="theme" aria-label="Thème du livret"></select></label>
+<label>Résultat<select id="filter" aria-label="Filtrer par résultat"><option value="">Tous les résultats</option><option value="retrouve">Thème retrouvé</option><option value="ecart">Écart à revoir</option><option value="indetermine">Indéterminé</option><option value="rejeu">Rejeu à transcrire</option></select></label>
+</div>
+<p class="counter" id="count" aria-live="polite"></p>
+<div class="case-row" aria-label="Changer d’exemple">
+<button id="prev-case" aria-label="Exemple précédent">←</button>
+<select id="case" aria-label="Choisir un exemple"></select>
+<button id="next-case" aria-label="Exemple suivant">→</button>
+</div>
+<div id="board"></div><p id="no-board" hidden></p>
+<p id="move" role="status"></p>
+<div class="replay" aria-label="Rejouer les coups">
+<button id="reset">Début</button>
+<button id="prev" aria-label="Coup précédent">← Coup</button>
+<button id="play">Lire</button>
+<button id="next" class="primary" aria-label="Coup suivant">Coup →</button>
+</div>
+</section>
+<section class="panel" aria-labelledby="titre-resultat">
+<h2 id="titre-resultat">Thème calculé</h2>
+<div id="results" role="status"></div>
+<p id="expected" class="meta verdict"></p>
+<p id="match" class="verdict"></p>
+<p id="source" class="sources"></p>
+<details><summary>Position et solution</summary><pre id="pdn"></pre></details>
+<details><summary>Comment lire les résultats</summary><p>Le thème donné par Doubovy sert de référence, jamais d’entrée du classifieur. Un exemple peut recevoir plusieurs étiquettes. « Indéterminé » signifie que la trace ne contient pas les observations nécessaires. « Écart » ne départage pas la règle, la reconstruction de la ligne et l’étiquette de référence.</p></details>
+</section>
+<section class="panel fiches">
+<h2>Jouer le corpus de référence</h2>
+<p>L’index public donne accès aux exemples dans le livret original et aux résultats du passage expérimental. Les 21 fiches déjà en ligne sont rejouables ici. Pour rejouer les lignes reconstruites des autres exemples, chargez le JSON de travail : il reste sur votre appareil, sans envoi au site.</p>
+<label class="import">Charger le corpus JSON <input type="file" id="file" accept=".json,application/json"></label>
+<p id="import-status" role="status"></p>
+<details><summary>Classer une trace personnelle</summary><p>Chargez un JSON <code>{fen, moves}</code> généré par prepare.py à partir d’une position et de sa solution. Aucune référence de livret n’est utilisée.</p><input type="file" id="own-file" accept=".json,application/json" aria-label="Charger une trace personnelle"><p id="own-output" role="status"></p></details>
+<p><a href="https://github.com/machtelinck/portfolio/tree/main/coups/repertoire">Code, règles et importateur</a></p>
+</section>
+</main>
+<noscript><p class="wrap">Activez JavaScript pour rejouer les coups et calculer le thème.</p></noscript>
+</body></html>
