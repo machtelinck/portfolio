@@ -1,0 +1,10 @@
+[
+  {"id":"direct-i","title":"Planche 1 · I","page":10,"expected":"direct","fen":"W:W34,35,40,45:B3,13,23,25","pdn":"34-30 25x34 40x9 3x14 35-30"},
+  {"id":"direct-ii","title":"Planche 1 · II","page":10,"expected":"direct","fen":"W:W24,34,42,48:B9,13,25,32","pdn":"34-30 25x34 24-19 13x24 42-38 32x43 48x19"},
+  {"id":"nap-i","title":"Planche 2 · I","page":11,"expected":"napoleon","fen":"W:W42,43,48:B32,33,36","pdn":"42-37 32x41 43-38 33x42 48x46"},
+  {"id":"nap-ii","title":"Planche 2 · II","page":11,"expected":"napoleon","fen":"W:W27,31,32,33,38,39:B8,16,24,26,30","pdn":"32-28 26x37 27-21 16x27 28-22 27x18 38-32 37x28 33x2"},
+  {"id":"nap-iii","title":"Planche 2 · III","page":11,"expected":"napoleon","fen":"W:W16,26,37,41:B6,12,31","pdn":"26-21 31x42 41-37 42x31 21-17 12x21 16x36"},
+  {"id":"nap-iv","title":"Planche 2 · IV","page":11,"expected":"napoleon","fen":"W:W25,30,39,42,47,48:B8,14,18,19,20,36","pdn":"47-41 36x38 39-33 38x29 30-24 19x30 25x3"},
+  {"id":"bis-i","title":"Planche 3 · I","page":12,"expected":"double-bis","fen":"W:W29,32,38,42,43,47,49:B2,4,7,13,17,18,36","pdn":"29-23 18x29 38-33 29x27 47-41 36x38 43x1"},
+  {"id":"bis-ii","title":"Planche 3 · II","byline":"A. Kuyken, De Volkskrant (1986)","page":12,"expected":"double-bis","fen":"W:W23,28,29,30,33,34,38,40,41,49:B8,13,14,17,19,20,22,25,27,31","pdn":"29-24 20x18 38-32 27x29 34x3 25x45 3x48 22x33 49-44 33-39 48x18 45-50 18-23 50x46 23x5"}
+]
