@@ -1,5 +1,5 @@
 import {classer} from "./classer.mjs?v=3";
-import {estCoupDirect} from "../coup-direct.mjs?v=3";
+import {estCoupDirect} from "../coup-direct.mjs?v=4";
 import {observationsLocales} from "./lire-trace.mjs";
 export function evaluer(moves,{complete=true}={}) {
   const motifs = new Map(), ecartees = new Map();

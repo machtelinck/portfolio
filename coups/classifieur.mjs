@@ -1,6 +1,6 @@
-import {estCoupDirect} from "./coup-direct.mjs?v=3";
+import {estCoupDirect} from "./coup-direct.mjs?v=4";
 /** Dix premiers motifs selon Doubovy. Aucun nom de position ni étiquette attendue dans les règles. */
-import {themes} from "./themes.mjs?v=11";
+import {themes} from "./themes.mjs?v=12";
 export {themes};
 const end = move => move.route.at(-1);
 export const xy = n => {
@@ -55,7 +55,7 @@ export function majoritaire(setup,reply,payoff){
 export function classify(frames){
   const results=[];
   if(estCoupDirect(frames))results.push({id:"direct",...themes.direct,start:0,end:2,
-    reason:"Le don, la prise adverse et la reprise terminent la solution.",payoff:frames[2].notation});
+    reason:"Le don, la prise adverse et la rafle constituent le coup. La suite éventuelle sert à convertir le gain.",payoff:frames[2].notation});
   for(let i=2;i<frames.length;i+=2){
     const payoff=frames[i], reply=frames[i-1], trigger=frames[i-2];
     const [first,second]=payoff.captured;

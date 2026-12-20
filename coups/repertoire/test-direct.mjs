@@ -10,12 +10,26 @@ test("Don du premier coup, prise et reprise terminent une ligne en trois temps",
   assert.equal(estCoupDirect(bref),true);
   assert(hasDirect(evaluer(bref)));
 });
-test("La reprise à la fin ou au début d’une solution plus longue ne suffit pas",()=>{
-  for (const {moves} of [i,ii]) {
-    assert.equal(estCoupDirect(moves),false);
-    assert(!hasDirect(evaluer(moves)));
-    assert.equal(comparer(evaluer(moves),1),"ecart");
-  }
+test("La planche 1-I sépare la combinaison de la reprise du rafleur et de la conversion",()=>{
+  assert.deepEqual(i.moves.map(m=>m.notation),["34-30","25x34","40x9","3x14","35-30"]);
+  assert.equal(estCoupDirect(i.moves),true);
+  const r=evaluer(i.moves);
+  assert.equal(comparer(r,1),"retrouve");
+  assert.equal(r.motifs.find(m=>m.numero===1).fin,3);
+});
+test("Une reprise tardive ne suffit pas : la planche 1-II reste à expliquer",()=>{
+  assert.equal(estCoupDirect(ii.moves),false);
+  assert(!hasDirect(evaluer(ii.moves)));
+  assert.equal(comparer(evaluer(ii.moves),1),"ecart");
+});
+test("Ne pas assimiler n’importe quelle nouvelle série de prises à une conversion",()=>{
+  const secondeRafle=structuredClone(i.moves);
+  secondeRafle[4].captured=[40];
+  assert.equal(estCoupDirect(secondeRafle),null);
+  assert.equal(comparer(evaluer(secondeRafle),1),"indetermine");
+  const autrePrise=structuredClone(i.moves);
+  autrePrise[3].captured=[41];
+  assert.equal(estCoupDirect(autrePrise),null);
 });
 test("La prise doit porter sur le pion donné, et la reprise sur le preneur",()=>{
   const sansDon=structuredClone(bref);

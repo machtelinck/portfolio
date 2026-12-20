@@ -1,11 +1,16 @@
-/** Le don, la prise adverse du pion offert, puis la reprise terminent la ligne.
- * Une trace partielle de trois demi-coups ne permet pas de confirmer la fin. */
+/** Distingue la rafle qui conclut la combinaison d'une suite de conversion.
+ * null = ligne incomplète ou autre phase de prises non interprétée. */
 export function estCoupDirect(moves,{complete=true}={}) {
-  if (moves.length>3 || (complete && moves.length!==3)) return false;
-  if (moves.length<3) return null;
-  const [don,prise,reprise]=moves;
+  if (moves.length<3) return complete ? false : null;
+  const [don,prise,rafle]=moves;
   const pionOffert=don.route.at(-1), preneur=prise.route.at(-1);
   if (don.captured.length || !prise.captured.includes(pionOffert) ||
-      reprise.captured[0]!==preneur) return false;
+      rafle.captured[0]!==preneur) return false;
+  const apres=rafle.route.at(-1);
+  for (let i=3;i<moves.length;i++){
+    const captures=moves[i].captured;
+    // Seule la reprise immédiate du rafleur est rattachée sans ambiguïté au coup.
+    if (captures.length && (i!==3 || !captures.includes(apres))) return null;
+  }
   return complete ? true : null;
 }

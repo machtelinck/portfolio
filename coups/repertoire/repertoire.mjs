@@ -1,7 +1,7 @@
 import {examples as bases} from "../data.mjs?v=10";
 import {xy} from "../classifieur.mjs?v=10";
 import {NOMS} from "./noms.mjs";
-import {evaluer,comparer} from "./evaluer.mjs?v=3";
+import {evaluer,comparer} from "./evaluer.mjs?v=4";
 
 const $=id=>document.getElementById(id);
 const mk=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
@@ -102,6 +102,8 @@ function show(i){
   if(!motifs.length)$("results").append(mk("p","Aucun motif estampillé par le code naïf."));
   for(const m of motifs){
     const c=mk("div","");c.className="card";c.append(mk("strong","Nº "+m.numero+" · "+m.theme));
+    if(m.numero===1 && exemple && exemple.moves.length>3)
+      c.append(mk("p","La rafle conclut le coup au 3e demi-coup. La reprise éventuelle du rafleur et les coups calmes restent visibles dans la solution."));
     if(m.fin){const b=mk("button","Voir le passage");b.onclick=()=>{stop();paint(m.fin,true);};c.append(document.createElement("br"),b);}
     $("results").append(c);
   }
@@ -144,7 +146,7 @@ $("play").onclick=()=>{
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
 try{
-  const http=await fetch("./index-corpus.json?v=3");
+  const http=await fetch("./index-corpus.json?v=4");
   if(!http.ok)throw Error("Répertoire indisponible.");
   const d=await http.json();index=d.index;
   $("theme").append(new Option("Tous les thèmes",""));

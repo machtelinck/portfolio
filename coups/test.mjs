@@ -5,10 +5,10 @@ import {examples} from "./data.mjs";
 
 for(const ex of examples) test(ex.id,()=>{
   const results=classify(ex.moves);
-  // Régression: les deux solutions complètes de la planche 1 sont plus longues.
+  // La planche 1-I contient une conversion ; la planche 1-II reste un écart.
   // Les formes nommées en exactement trois demi-coups gardent leur autre étiquette.
   const aussiDirect=["normand-1","normand-renverse-1","kleute-renverse-1"];
-  const expected=ex.expected==="direct"?[]:aussiDirect.includes(ex.id)?["direct",ex.expected]:[ex.expected];
+  const expected=ex.id==="direct-ii"?[]:aussiDirect.includes(ex.id)?["direct",ex.expected]:[ex.expected];
   assert.deepEqual([...new Set(results.map(m=>m.id))],expected);
   assert(results.every(m=>m.end>=m.start+2));
 });
@@ -49,7 +49,7 @@ test("chaque thème a une fiche sourcée et un exemple au moins",()=>{
 });
 for(const [id,t] of Object.entries(themes)) {
   const source=examples.find(e=>e.expected===id);
-  const example=id==="direct"?{...source,moves:source.moves.slice(0,3)}:source;
+  const example=source;
   test(`nº ${t.number} : sans la reprise, le motif n'est pas annoncé à ce passage`,()=>{
     const hit=classify(example.moves).find(m=>m.id===id);
     assert(hit);
