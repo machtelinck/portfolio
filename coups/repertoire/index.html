@@ -41,9 +41,9 @@ button#next-case,button#prev-case{min-width:44px}
 .controls select{min-width:0;width:100%;text-overflow:ellipsis}
 .counter{font-size:.84rem;margin:4px 0;color:var(--att)}
 #no-board{padding:10px 0;color:var(--att)}.score{padding:.5rem .65rem;background:#e8eee1;border-radius:6px;margin:.45rem 0}
-.import{display:block;margin:.55rem 0}#import-status{font-size:.92em;margin:.4rem 0}
+
 </style>
-<script type="module" src="./repertoire.mjs?v=1"></script>
+<script type="module" src="./repertoire.mjs?v=2"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -82,10 +82,8 @@ button#next-case,button#prev-case{min-width:44px}
 <details><summary>Comment lire les résultats</summary><p>Le thème donné par Doubovy sert de référence, jamais d’entrée du classifieur. Un exemple peut recevoir plusieurs étiquettes. « Indéterminé » signifie que la trace ne contient pas les observations nécessaires. « Écart » ne départage pas la règle, la reconstruction de la ligne et l’étiquette de référence.</p></details>
 </section>
 <section class="panel fiches">
-<h2>Jouer le corpus de référence</h2>
-<p>L’index public donne accès aux exemples dans le livret original et aux résultats du passage expérimental. Les 21 fiches déjà en ligne sont rejouables ici. Pour rejouer les lignes reconstruites des autres exemples, chargez le JSON de travail : il reste sur votre appareil, sans envoi au site.</p>
-<label class="import">Charger le corpus JSON <input type="file" id="file" accept=".json,application/json"></label>
-<p id="import-status" role="status"></p>
+<h2>Sources et code</h2>
+<p>Positions de référence : Nicolas Doubovy, <cite>Jeu de dames, Coups basiques</cite> (2019). Le damier est reconstitué par le site. Les crédits indiqués dans le livret figurent sous la référence de chaque exemple, quand ils ont pu être relevés. Les lignes ambiguës restent signalées, sans solution inventée.</p>
 <details><summary>Classer une trace personnelle</summary><p>Chargez un JSON <code>{fen, moves}</code> généré par prepare.py à partir d’une position et de sa solution. Aucune référence de livret n’est utilisée.</p><input type="file" id="own-file" accept=".json,application/json" aria-label="Charger une trace personnelle"><p id="own-output" role="status"></p></details>
 <p><a href="https://github.com/machtelinck/portfolio/tree/main/coups/repertoire">Code, règles et importateur</a></p>
 </section>

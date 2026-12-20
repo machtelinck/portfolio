@@ -9,7 +9,28 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 const SOURCE="http://damier31.free.fr/Doubovy/Coups-basiques-Livret-2019-05-01.pdf";
 const STATUT={retrouve:"Thème du livret retrouvé",ecart:"Écart à revoir",indetermine:"Indéterminé : observations manquantes",rejeu:"Rejeu à transcrire"};
 const demos=new Map(bases.map(x=>[x.id,x]));
-const local=new Map();
+const positions=new Map(), groupes=new Map(), indisponibles=new Set();
+function charger(theme){
+  const n=String(Math.ceil(theme/10)).padStart(2,"0");
+  if(!groupes.has(n))groupes.set(n,(async()=>{
+    try {
+      const http=await fetch("./positions/"+n+".json?v=2");
+      if(!http.ok)throw Error("Diagrammes indisponibles.");
+      const groupe=await http.json();
+      for(const [id,[fen,credit,note,plans]] of Object.entries(groupe)){
+        let avant=fen;
+        const moves=plans.map(([after,route,captured,offres])=>{
+          const m={before:avant,after,route,captured,offers:offres.map(([origin,victims])=>({origin,victims})),
+            notation:route[0]+(captured.length?"x":"-")+route.at(-1)};
+          avant=after;return m;
+        });
+        const x={fen,credit,note,moves};
+        if(valide(x))positions.set(id,x);
+      }
+    }catch{groupes.delete(n);throw Error("Impossible de charger ce damier.");}
+  })());
+  return groupes.get(n);
+}
 let liste=[], index=[], current=null, exemple=null, step=0, timer=null;
 function draw(fen, move, animate){
   const [turn,w,b]=fen.split(":");
@@ -61,9 +82,19 @@ function show(i){
   $("results").replaceChildren();$("source").replaceChildren();$("expected").textContent="";
   $("pdn").textContent="";$("match").textContent="";
   $("prev-case").disabled=!current||i<=0;$("next-case").disabled=!current||i>=liste.length-1;$("case").disabled=!current;
-  exemple=current?(local.get(current.id)??demos.get(current.base)):null;
+  exemple=current?(positions.get(current.id)??demos.get(current.base)):null;
+  if(current && !positions.has(current.id) && !indisponibles.has(current.id)){
+    const id=current.id;
+    charger(current.theme).then(()=>{
+      if(!positions.has(id))indisponibles.add(id);
+      if(current?.id===id)show(liste.indexOf(current));
+    },()=>{
+      indisponibles.add(id);
+      if(current?.id===id)show(liste.indexOf(current));
+    });
+  }
   $("no-board").hidden=!!exemple;
-  $("no-board").textContent=current?"Diagramme dans le livret original. Chargez le corpus JSON pour l’afficher ici.":"Aucun exemple pour ces filtres.";
+  $("no-board").textContent=current?(indisponibles.has(current.id)?"Damier indisponible. Le lien vers le diagramme original reste accessible.":"Chargement du damier…"):"Aucun exemple pour ces filtres.";
   if(!current){paint(0);return;}
   $("case").value=current.id;
   const r=exemple?.moves?.length?evaluer(exemple.moves):null;
@@ -112,21 +143,6 @@ $("play").onclick=()=>{
   timer=setInterval(tick,1050);tick();
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
-$("file").onchange=async()=>{
-  try{
-    const file=$("file").files[0];if(!file)return;
-    if(file.size>15*1024*1024)throw Error("Fichier trop volumineux.");
-    const d=JSON.parse(await file.text());
-    if(d.version!==1||!Array.isArray(d.examples))throw Error("Format de corpus inconnu.");
-    const ids=new Set(index.map(x=>x.id));let n=0;
-    for(const x of d.examples){
-      if(!ids.has(x?.id)||!valide(x))continue;
-      local.set(x.id,x);n++;
-    }
-    $("import-status").textContent=n?n+" exemples chargés sur cet appareil.":"Aucun exemple compatible.";
-    show(liste.indexOf(current));
-  }catch(e){$("import-status").textContent="Import impossible : "+e.message;}
-};
 try{
   const http=await fetch("./index-corpus.json?v=1");
   if(!http.ok)throw Error("Répertoire indisponible.");

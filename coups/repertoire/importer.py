@@ -26,7 +26,7 @@ def cases(path):
     for l in sorted(col,key=lambda z:z[1]):
      if cap[0][1]<l[1]<min(nextrow-22,cap[0][1]+34) and re.match(r'^[(\d]',l[4]) and not re.fullmatch(r'\d{2,3}',l[4]):
       notation+=' '+l[4]
-   attribution=sorted((l for l in col if 0<=y-l[3]<42 and re.match(r'^[A-ZÉ][^.!?]*\.|^Anonyme',l[4]) and not re.search(r'^I[IVX]*\b',l[4])),key=lambda z:z[3])
+   attribution=sorted((l for l in col if -4<=y-l[3]<16 and re.match(r"^(?:[A-ZÉ]{1,4}\.\s*[^\W\d_]|Anonyme\b)",l[4])),key=lambda z:z[3])
    pix=fitz.Pixmap(d,it['xref'])
    if pix.width!=230 or pix.height!=230 or pix.n!=3: raise ValueError(f'Format de damier inconnu p. {no+9}')
    raw=pix.samples
