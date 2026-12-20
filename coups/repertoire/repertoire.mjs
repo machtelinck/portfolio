@@ -71,23 +71,23 @@ function stop(){
   annulerPassage?.();
   timer=annulerPassage=null;$("play").textContent="Lire";
 }
-function paint(n,animate=false,avantPassage=false){
+function paint(n,animate=false,avantPassage=false,surbrillance=[]){
   const moves=exemple?.moves??[];
   step=Math.min(Math.max(0,n),moves.length);
   const move=moves[step-1];
   $("board").replaceChildren();
-  if(exemple?.fen)draw(move?.after??exemple.fen,avantPassage?null:move,animate);
+  if(exemple?.fen)draw(move?.after??exemple.fen,avantPassage?null:move,animate,surbrillance);
   $("move").textContent=!exemple?"":avantPassage?"Avant le demi-coup "+(step+1):step?step+" / "+moves.length+" demi-coups · "+move.notation.replaceAll("x","×"):"Position de départ · Trait aux "+(exemple.fen[0]==="W"?"blancs":"noirs");
   $("prev").disabled=$("reset").disabled=!step;
   $("next").disabled=step===moves.length;
   $("play").disabled=!moves.length;
 }
-function lirePassage(debut,fin,total){
+function lirePassage(debut,fin,total,{surbrillance=[],finTexte="Fin du passage"}={}){
   stop();
-  annulerPassage=lancerPassage({debut,fin,total,afficher:paint,terminer:()=>{
+  annulerPassage=lancerPassage({debut,fin,total,afficher:(n,anime,avant)=>paint(n,anime,avant,surbrillance),terminer:()=>{
     annulerPassage=null;
     $("play").textContent="Lire";
-    $("move").append(document.createTextNode(" · Fin du passage"));
+    $("move").append(document.createTextNode(" · "+finTexte));
   }});
   if(annulerPassage){
     $("play").textContent="Pause";
@@ -95,35 +95,44 @@ function lirePassage(debut,fin,total){
   }
 }
 function afficherLunettes(x){
-  const bloc=$("lunettes");
-  bloc.replaceChildren();
+  const bloc=$("analyse-lunettes"), statiques=$("positions-lunette");
+  const entree=$("entrees-lunette"), departBloc=$("lunettes-depart");
+  bloc.hidden=!x?.fen;
+  entree.replaceChildren();
+  departBloc.replaceChildren();
+  statiques.hidden=true;statiques.open=false;
   if(!x?.fen)return;
   const depart=lunettes(x.fen);
-  const entrees=(x.moves??[]).flatMap((m,i)=>entreeLunette(m).map(l=>({...l,i})));
-  if(!depart.length&&!entrees.length){
-    bloc.append(mk("p","Aucune lunette au départ ni entrée en lunette dans la ligne reconstruite."));
-    return;
+  const entrees=(x.moves??[]).flatMap((m,i)=>entreeLunette(m).map(l=>({...l,i,m})));
+  if(!entrees.length)
+    entree.append(mk("p",x.moves?.length?"Aucune entrée détectée dans la ligne rejouable.":"Pas de ligne à rejouer pour vérifier les entrées."));
+  for(const l of entrees){
+    const row=mk("div","");row.className="lunette-entree";
+    const numero=l.i+1;
+    const b=mk("button","Rejouer l’entrée en lunette : "+l.m.notation.replaceAll("x","×"));
+    b.className="primary";
+    b.onclick=()=>lirePassage(numero,numero,x.moves.length,
+      {surbrillance:[l.centre,...l.bords],finTexte:"Entrée en lunette"});
+    row.append(b,mk("p","Demi-coup "+numero+" · case "+l.centre+
+      " entre les pions "+l.bords.join(" et ")+" ("+l.type+")."));
+    entree.append(row);
   }
-  function ajouter(l,info,i){
-    const row=mk("p",info+" : case "+l.centre+" ("+l.type+"), entre "+l.bords.join(" et ")+". ");
-    const b=mk("button","Montrer sur le damier");
+  statiques.hidden=!depart.length;
+  for(const l of depart){
+    const row=mk("p","Case "+l.centre+" ("+l.type+"), entre "+l.bords.join(" et ")+". ");
+    const b=mk("button","Montrer les cases");
     b.onclick=()=>{
-      stop();paint(i,false,true);
-      const avant=i?x.moves[i-1].after:x.fen;
-      draw(avant,null,false,[l.centre,...l.bords]);
-      $("move").textContent="Lunette : case "+l.centre+" entre "+l.bords.join(" et ");
+      stop();paint(0,false,false,[l.centre,...l.bords]);
+      $("move").textContent="Lunette au départ : case "+l.centre+" entre "+l.bords.join(" et ");
       montrerDamier($("board"),reduce.matches);
     };
-    row.append(b);bloc.append(row);
+    row.append(b);departBloc.append(row);
   }
-  depart.forEach(l=>ajouter(l,"Au départ",0));
-  entrees.forEach(l=>ajouter(l,"Entrée au demi-coup "+(l.i+1),l.i));
 }
 function show(i){
   stop();
   current=liste[Math.min(Math.max(0,i),liste.length-1)]??null;
   $("results").replaceChildren();$("source").replaceChildren();$("expected").textContent="";
-  $("lunettes").replaceChildren();
   $("pdn").textContent="";$("match").textContent="";
   $("prev-case").disabled=!current||i<=0;$("next-case").disabled=!current||i>=liste.length-1;$("case").disabled=!current;
   exemple=current?(positions.get(current.id)??demos.get(current.base)):null;
@@ -139,7 +148,7 @@ function show(i){
   }
   $("no-board").hidden=!!exemple;
   $("no-board").textContent=current?(indisponibles.has(current.id)?"Damier indisponible. Le lien vers le diagramme original reste accessible.":"Chargement du damier…"):"Aucun exemple pour ces filtres.";
-  if(!current){paint(0);return;}
+  if(!current){afficherLunettes(null);paint(0);return;}
   $("case").value=current.id;
   afficherLunettes(exemple);
   const r=exemple?.moves?.length?evaluer(exemple.moves,{complete:!exemple.note}):null;
