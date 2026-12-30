@@ -1,3 +1,4 @@
+import {installer} from "./atelier.mjs?v=1";
 import {lunettes,entreeLunette} from "./geometrie.mjs?v=6";
 import {lancerPassage,montrerDamier} from "../passage.mjs?v=5";
 import {examples as bases} from "../data.mjs?v=10";
@@ -34,7 +35,7 @@ function charger(theme){
   return groupes.get(n);
 }
 let liste=[], index=[], current=null, exemple=null, step=0, timer=null, annulerPassage=null;
-function draw(fen, move, animate, surbrillance=[]){
+function draw(fen, move, animate, surbrillance=[], target=$("board")){
   const [turn,w,b]=fen.split(":");
   const piece={};
   for(const field of [w,b]) for(const p of field.slice(1).split(",")) if(p)piece[Number(p.replace(/^K/,""))]=[field[0],p.startsWith("K")];
@@ -53,7 +54,7 @@ function draw(fen, move, animate, surbrillance=[]){
     const path=route.map((s,i)=>{const [a,b]=xy(s);return (i?"L":"M")+((a-sx)*10)+","+((b-sy)*10);}).join(" ");
     pieces+=`<g data-square="${n}">${animate&&!reduce.matches&&dest===n?`<animateMotion path="${path}" dur=".38s"/>`:""}<circle cx="${x+5}" cy="${y+5}" r="4" fill="${white?"#fffae8":"#28332b"}" stroke="#483721" stroke-width=".5"/><circle cx="${x+5}" cy="${y+5}" r="2.85" fill="none" stroke="${white?"#8b704b":"#9ea88a"}" stroke-width="${king?".8":".35"}"/>${king?`<circle cx="${x+5}" cy="${y+5}" r="1" fill="${white?"#8b704b":"#bdc9a9"}"/>`:""}</g>`;
   }
-  $("board").innerHTML=`<svg viewBox="0 0 100 100" role="img" aria-label="Damier. Trait aux ${turn==="W"?"blancs":"noirs"}"><rect width="100" height="100" fill="#f3e1bc"/>${squares}${route.length>1?`<polyline points="${pts}" fill="none" stroke="#543614" stroke-width=".8" stroke-dasharray="1.6 1.1"/>`:""}${pieces}</svg>`;
+  target.innerHTML=`<svg viewBox="0 0 100 100" role="img" aria-label="Damier. Trait aux ${turn==="W"?"blancs":"noirs"}"><rect width="100" height="100" fill="#f3e1bc"/>${squares}${route.length>1?`<polyline points="${pts}" fill="none" stroke="#543614" stroke-width=".8" stroke-dasharray="1.6 1.1"/>`:""}${pieces}</svg>`;
 }
 
 const fenOk=s=>typeof s==="string"&&/^[WB]:W(?:K?(?:[1-9]|[1-4]\d|50)(?:,K?(?:[1-9]|[1-4]\d|50))*)?:B(?:K?(?:[1-9]|[1-4]\d|50)(?:,K?(?:[1-9]|[1-4]\d|50))*)?$/.test(s);
@@ -221,14 +222,16 @@ $("play").onclick=()=>{
   timer=setInterval(tick,1050);tick();
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
+const atelier=installer({draw,stop,charger,positions,NOMS});
 try{
   const http=await fetch("./index-corpus.json?v=11");
   if(!http.ok)throw Error("Répertoire indisponible.");
   const d=await http.json();index=d.index;
   $("theme").append(new Option("Tous les thèmes",""));
   for(const [id,n] of Object.entries(NOMS).filter(([id])=>Number(id)<=181))$("theme").append(new Option("Nº "+id+" · "+n,id));
+  atelier.ready(index);
   filtre(location.hash.slice(1));
-}catch(e){$("no-board").hidden=false;$("no-board").textContent="Répertoire indisponible : "+e.message;}
+}catch(e){atelier.failed();$("no-board").hidden=false;$("no-board").textContent="Répertoire indisponible : "+e.message;}
 $("own-file").onchange=async()=>{
   const output=$("own-output");
   try{

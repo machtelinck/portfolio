@@ -68,3 +68,9 @@ node audit181.mjs > audit-181.json
 ```
 
 L’audit sépare les rejeux complets, partiels et absents. Pour chaque thème, il liste les références retrouvées, les cas à relire et les coétiquettes. Une coétiquette n’est pas un faux positif automatique : le livret ne donne pas une annotation exhaustive pour chaque diagramme. Ce corpus a servi à la mise au point des règles ; les nombres ne constituent pas une mesure de généralisation sur des positions indépendantes.
+
+## Identifier et réviser des coups
+
+- [Nommer un coup](https://machtelinck.github.io/portfolio/coups/repertoire/?mode=nommer) utilise l’[API JavaScript locale](API.md) avec une position FEN et une solution. Le calcul peut proposer plusieurs thèmes ou ne rien reconnaître.
+- [Visionneur](https://machtelinck.github.io/portfolio/coups/repertoire/?mode=visionneur) propose un tirage sans remise parmi les lignes entièrement retranscrites du répertoire, puis enchaîne réflexion, rejeu automatique et position suivante. Principe suggéré par Hans Jansen.
+- Pour toute correction, indiquez l’exemple, les coups concernés et le mécanisme que vous reconnaissez à [kmacht@kmacht.cloud](mailto:kmacht@kmacht.cloud).

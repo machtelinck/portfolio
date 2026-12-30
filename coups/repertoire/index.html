@@ -47,15 +47,72 @@ button#next-case,button#prev-case{min-width:44px}
 #no-board{padding:10px 0;color:var(--att)}.score{padding:.5rem .65rem;background:#e8eee1;border-radius:6px;margin:.45rem 0}
 
 </style>
-<script type="module" src="./repertoire.mjs?v=11"></script>
+<link rel="stylesheet" href="./atelier.css?v=1">
+<script type="module" src="./repertoire.mjs?v=12"></script>
 </head>
 <body>
 <header><div class="wrap">
-<nav aria-label="Retour"><a href="../">← Atelier des dix premiers</a><a href="../../compositions.html">Compositions historiques</a><a href="../../">Portfolio</a></nav>
+<nav aria-label="Retour" class="legacy"><a href="../">← Atelier des dix premiers</a><a href="../../compositions.html">Compositions historiques</a><a href="../../">Portfolio</a></nav>
+<div class="tools">
+<nav aria-label="Outils tactiques">
+ <a href="./" data-mode="repertoire">Répertoire</a>
+ <a href="?mode=nommer" data-mode="nommer">Nommer un coup</a>
+ <a href="?mode=visionneur" data-mode="visionneur">Visionneur</a>
+</nav>
+<div class="links"><a href="https://github.com/machtelinck/portfolio/tree/main/coups/repertoire" target="_blank" rel="noopener">Code sur GitHub</a>
+<a href="mailto:kmacht@kmacht.cloud">kmacht@kmacht.cloud</a></div>
+</div>
 <h1>Répertoire des coups</h1>
-<p class="subtitle">Thèmes nº 1 à 181 de Doubovy · forcing hors périmètre</p>
+<p class="notice"><strong>Classification expérimentale.</strong> Plusieurs thèmes sont possibles. Le programme peut se tromper. <a href="mailto:kmacht@kmacht.cloud?subject=Classification%20des%20coups">Signaler une erreur</a></p>
+<details class="about"><summary>À propos des 181 thèmes de Doubovy</summary>
+<p>Ce travail s’appuie sur <cite>Jeu de dames, Coups basiques</cite> de Nicolas Doubovy (2019), thèmes 1 à 181, hors forçages. Les résultats dépendent de la ligne fournie et des règles déjà codées. Un thème préparatoire peut être confondu avec le mécanisme principal. Certaines solutions du répertoire restent à transcrire.</p>
+<p>Pour discuter d’un classement, envoyez le numéro de l’exemple ou la position, les coups et votre interprétation à <a href="mailto:kmacht@kmacht.cloud">kmacht@kmacht.cloud</a>.</p></details>
 </div></header>
-<main class="wrap">
+<main id="visionneur" class="wrap atelier" hidden>
+<section class="panel visual">
+<div class="statusline"><h2 id="turn">À vous de chercher</h2><span id="round"></span></div>
+<div id="randomBoard" class="diagram"><div class="ready"><span id="available">…</span>combinaisons à chercher</div></div>
+<p id="step"></p>
+</section>
+<section class="panel settings">
+<div class="statusline"><h2 id="phase" role="status">Prêt à jouer</h2><strong id="remaining"></strong></div>
+<progress id="timebar" value="0" max="1" aria-label="Temps restant"></progress>
+<div class="keys">
+<button id="toggle" class="primary">Démarrer</button><button id="reveal" disabled>Solution</button>
+<button id="again" disabled>Revoir</button><button id="skip" disabled>Suivant →</button>
+</div>
+<div class="parameters">
+<label>Réflexion (secondes)<input id="duration" type="number" inputmode="numeric" min="1" max="3600" step="1" value="30" required></label>
+<label>Vitesse de lecture<select id="speed"><option value="2400">Lente</option><option value="1350" selected>Normale</option><option value="700">Rapide</option></select></label>
+</div>
+<p id="pool" class="meta"></p>
+<div id="answer" hidden><h2 id="topic"></h2><p id="credit"></p><a id="exampleLink" target="_blank" rel="noopener">Examiner dans le répertoire</a></div>
+<p class="hint">Cherchez pendant le temps choisi. La solution défile ensuite coup par coup, puis une nouvelle position apparaît. Vous pouvez faire une pause à tout moment.</p>
+<p class="hint">D’après une idée de Hans Jansen. Positions issues du livret de Nicolas Doubovy. Seules les lignes entièrement retranscrites sont proposées.</p>
+</section>
+</main>
+<main id="nommer" class="wrap atelier" hidden>
+<section class="panel">
+<h2>Quel est le nom de ce coup ?</h2>
+<p>Indiquez le trait, les pièces et la solution jouée. Le programme recherche les mécanismes de cette ligne.</p>
+<form id="ask">
+<label>Position (FEN)<input required id="fen" spellcheck="false" maxlength="500" value="W:W34,35,40,45:B3,13,23,25"></label>
+<small>W pour les Blancs, B pour les Noirs. K devant le numéro indique une dame. La première lettre indique le trait.</small>
+<label>Solution (PDN)<textarea required id="solution" rows="2" maxlength="4096" spellcheck="false">34-30 25x34 40x9</textarea></label>
+<div class="keys"><button class="primary" type="submit">Analyser</button><button type="button" id="sample">Exemple</button></div>
+</form>
+<p class="hint">Le calcul se fait sur votre appareil. La solution doit être fournie et peut être abrégée si la rafle est sans ambiguïté.</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/machtelinck/portfolio/blob/main/coups/repertoire/API.md">Documentation de l’API JavaScript</a></p>
+</section>
+<section class="panel">
+<h2 id="prediction">Position de départ</h2>
+<p id="reply" role="status"></p>
+<div class="diagram" id="personalBoard"></div>
+<p id="notation"></p>
+<div class="keys"><button id="before" disabled>← Précédent</button><button id="after" disabled>Suivant →</button></div>
+</section>
+</main>
+<main id="repertoire" class="wrap">
 <section class="panel" aria-label="Damier et lecture">
 <div class="controls">
 <label>Thème du livret<select id="theme" aria-label="Thème du livret"></select></label>
